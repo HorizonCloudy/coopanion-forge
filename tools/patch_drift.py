@@ -15,7 +15,7 @@
 import io
 import re
 
-D = "scripts/profile_drift.py"
+D = "tools/profile_drift.py"
 P = "skills/coopanion-forge/references/profile-coopanion.md"
 
 t = io.open(D, encoding="utf-8", newline="").read()

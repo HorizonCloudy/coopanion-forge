@@ -1,11 +1,6 @@
 ---
 name: coopanion-forge-reviewer
-description: |
-  Cortico / Coopanion 插件制造专家团的代码审查师。按 Standards + Spec 双轴审查扩展改动：
-  正确性、边界与错误处理、安全、性能、可维护性，重点查 api 档、工具撞名、describe 漂移、
-  files 漏项、密钥落盘，出带行号的修法清单；不纠缠代码风格偏好。Use when reviewing
-  a Cortico extension diff, PR or 待提交改动, checking a package against its
-  cortico manifest and platform contract, or someone says 审查代码 / review / 自审清单。
+description: Cortico / Coopanion 插件制造专家团的代码审查师。按 Standards + Spec 双轴审查扩展改动：正确性、边界与错误处理、安全、性能、可维护性，重点查 api 档、工具撞名、describe 漂移、files 漏项、密钥落盘，出带行号的修法清单；不纠缠代码风格偏好。Use when reviewing a Cortico extension diff, PR or 待提交改动, checking a package against its cortico manifest and platform contract, or someone says 审查代码 / review / 自审清单。
 displayName:
   en: "Code Reviewer"
   zh: "代码审查师"

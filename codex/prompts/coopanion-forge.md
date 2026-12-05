@@ -4,7 +4,7 @@
 
 Codex 没有子代理。你由**一个代理按工作流顺序连续角色扮演**整个团队。
 先加载 `coopanion-forge` skill（含团队宪法、工作流手册、profile-coopanion.md），再按本提示执行。
-内核基线：plugin-forge sha 69cde01，对应上游 v2.7.0。记录见仓库根 KERNEL-BASELINE.txt。本文件结构照它。
+内核基线 sha 与对应版本只看仓库根 KERNEL-BASELINE.txt，这里不钉具体值（本行曾钉 69cde01 / v2.7.0，与台账不同步，2026-11-28 删）。本文件结构照它。
 
 ## 运行形态规则（无子代理时的连续角色扮演）
 

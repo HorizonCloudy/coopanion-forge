@@ -12,9 +12,9 @@ coopanion-forge · 仓库文档一致性门禁（roster.json 为唯一来源）
   表格区域由成对标记包住，标记之间只许本脚本写入，不许手改。
 
 用法
-  python scripts/generate_roster_tables.py --check   # 只比对与校验，不改文件（CI 用）
-  python scripts/generate_roster_tables.py --write   # 重新生成表格并同步人数声明
-  python scripts/generate_roster_tables.py --self-test  # 人数改写的自检
+  python tools/generate_roster_tables.py --check   # 只比对与校验，不改文件（CI 用）
+  python tools/generate_roster_tables.py --write   # 重新生成表格并同步人数声明
+  python tools/generate_roster_tables.py --self-test  # 人数改写的自检
 
 校验
   - roster.json 的 members 与 agents/*.md 一一对应（文件存在、frontmatter
@@ -553,7 +553,7 @@ def main(argv=None):
         print("结论: 名单外声明与空转两种模式都修不了，必须人工处理。")
         return 1
     if drift:
-        print(f"结论: {'已修复，请复查 git diff' if args.write else '不新鲜，运行 python scripts/generate_roster_tables.py --write'}")
+        print(f"结论: {'已修复，请复查 git diff' if args.write else '不新鲜，运行 python tools/generate_roster_tables.py --write'}")
         return 1 if args.check else 0
     print(f"OK: roster.json（{len(members)} 人 = 1 主理人 + {len(members)-1} 专家）与文档表格、人数声明一致。")
     return 0

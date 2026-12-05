@@ -10,7 +10,7 @@
 不是漏搬。改的理由与代价写在 override 文件的注释里：探针退 2（上游取不到）现在也算失败。
 
 平台改写：按本仓文件集重写编译清单与豁免表。
-- 本仓有的脚本：`scripts/generate_roster_tables.py`、`scripts/profile_drift.py`、
+- 本仓有的脚本：`tools/generate_roster_tables.py`、`tools/profile_drift.py`（2026-11-28 起 scripts/ 并入 tools/）、
   `skills/coopanion-forge/scripts/check_contract_approval.py`、
   `skills/coopanion-forge/scripts/security_audit.py`、`tools/sync_kernel.py`。
 - 本仓没有：`skills/neko-plugin-sandbox/`（那是 N.E.K.O 的运行时沙箱 skill）与

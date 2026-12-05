@@ -25,7 +25,7 @@ skills/coopanion-forge/references/profile-coopanion.md；自检补路由与 PATH
   packages/、web/ 归 Pal-AI-Lab/Coopanion。取内容用各自仓的默认分支当前 sha。
 
 用法
-  python scripts/profile_drift.py [--profile 路径] [--json] [--strict] [--fresh]
+  python tools/profile_drift.py [--profile 路径] [--json] [--strict] [--fresh]
 
   默认只报告：不改文件、不因漂移失败（退出码 0）。--strict 时有漂移退 1，留给以后要 blocking
   的场合；CI 现在按非阻塞接。--fresh 忽略缓存重拉。

@@ -20,4 +20,4 @@
 第一条锚点会失配，`--apply` 整件不写并报失败，那时删掉第一条，第二条按当时情况重评。
 
 同步方法：`python -I tools/sync_kernel.py --apply --ref <sha> --upstream <内核检出>` 重放三条，然后必须跑
-`python -I scripts/generate_roster_tables.py --self-test` 与 `--check` 两条，都退 0 才算合完。
+`python -I tools/generate_roster_tables.py --self-test` 与 `--check` 两条，都退 0 才算合完。

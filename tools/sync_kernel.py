@@ -58,7 +58,7 @@ FILES = [
     # 出处告示已挪进 NOTICE，那件走 delta：本包不发 references/neko/，告示改指上游内核包 NOTICE。
     ("LICENSE", "LICENSE", "verbatim"),
     ("NOTICE", "NOTICE", "delta"),
-    ("scripts/generate_roster_tables.py", "scripts/generate_roster_tables.py", "delta"),
+    ("scripts/generate_roster_tables.py", "tools/generate_roster_tables.py", "delta"),
     (K + "/references/constitution.md", DEST + "/references/constitution.md", "delta"),
     (K + "/references/workflows.md", DEST + "/references/workflows.md", "delta"),
     (K + "/references/security-checklist.md", DEST + "/references/security-checklist.md", "delta"),
@@ -67,7 +67,7 @@ FILES = [
     (K + "/scripts/security_audit.py", DEST + "/scripts/security_audit.py", "delta"),
     (K + "/references/contract-approval.example.json", DEST + "/references/contract-approval.example.json", "override"),
     (".github/workflows/sync-check.yml", ".github/workflows/sync-check.yml", "override"),
-    ("scripts/profile_drift.py", "scripts/profile_drift.py", "port"),
+    ("scripts/profile_drift.py", "tools/profile_drift.py", "port"),
 ]
 
 # 平台件：永不从上游搬
@@ -218,7 +218,7 @@ def _self_test():
     try:
         PORT_ACK_PATH = tmp
         ck("台账文件不存在却读出非空记录", bool(load_port_ack()))
-        want = {"scripts/profile_drift.py": sha_new, "skills/x/y.py": sha_old}
+        want = {"tools/profile_drift.py": sha_new, "skills/x/y.py": sha_old}
         save_port_ack(want)
         ck("ack 写入后读回不一致", load_port_ack() != want)
         ck("临时文件没被 os.replace 收掉", os.path.exists(tmp + ".tmp"))
@@ -418,8 +418,8 @@ def main():
         print("\n已写入 KERNEL-BASELINE.txt（%s）。复验命令：" % short)
         print("  python -I skills/coopanion-forge/scripts/check_contract_approval.py --self-test")
         print("  python -I skills/coopanion-forge/scripts/security_audit.py --self-test")
-        print("  python -I scripts/generate_roster_tables.py --check")
-        print("  python -I scripts/profile_drift.py --self-test")
+        print("  python -I tools/generate_roster_tables.py --check")
+        print("  python -I tools/profile_drift.py --self-test")
         print("  python -I tools/sync_kernel.py --self-test")
         if port_lag:
             print("\n注意: %d 个移植件还没手搬到来新 sha，ack 未动，--check 会一直报漂移。"

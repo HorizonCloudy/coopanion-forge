@@ -16,22 +16,22 @@ jobs:
           python-version: "3.11"
       - name: Syntax check (all python scripts)
         run: |
-          python -m py_compile scripts/generate_roster_tables.py
-          python -m py_compile scripts/profile_drift.py
+          python -m py_compile tools/generate_roster_tables.py
+          python -m py_compile tools/profile_drift.py
           python -m py_compile skills/coopanion-forge/scripts/check_contract_approval.py
           python -m py_compile skills/coopanion-forge/scripts/security_audit.py
           python -m py_compile tools/sync_kernel.py
           python -m py_compile tools/install_hosts.py
       - name: Roster generator self-test
-        run: python scripts/generate_roster_tables.py --self-test
+        run: python tools/generate_roster_tables.py --self-test
       - name: Roster tables and head-counts in sync
-        run: python scripts/generate_roster_tables.py --check
+        run: python tools/generate_roster_tables.py --check
       - name: Contract gate self-test
         run: python skills/coopanion-forge/scripts/check_contract_approval.py --self-test
       - name: Security audit self-test
         run: python skills/coopanion-forge/scripts/security_audit.py --self-test
       - name: Drift probe self-test
-        run: python scripts/profile_drift.py --self-test
+        run: python tools/profile_drift.py --self-test
       - name: Kernel sync ledger self-test
         run: python tools/sync_kernel.py --self-test
       - name: 模板检查器自检
@@ -46,7 +46,7 @@ jobs:
         run: python tools/install_hosts.py --self-test
       - name: 对本仓库跑一次真实安全扫描
         env:
-          AUDIT_ALLOW: skills/coopanion-forge/scripts/security_audit.py,scripts/profile_drift.py,tools/sync_kernel.py,platform/deltas.json
+          AUDIT_ALLOW: skills/coopanion-forge/scripts/security_audit.py,tools/profile_drift.py,tools/sync_kernel.py,platform/deltas.json
         run: python skills/coopanion-forge/scripts/security_audit.py . --allow "$AUDIT_ALLOW"
       - name: '文档面密钥门禁（阻塞：只判 SEC-2；SEC-1/3/4 的文档命中只记日志）'
         # 内核工单 W14 的本仓版。上面几步都不带 --include-docs，.md 一个字都不读：
@@ -55,7 +55,7 @@ jobs:
         # 上游 URL 的说明文字，整份文档扫描本身永远非 0，拿它当门禁等于把 CI 永久钉红。
         # JSON 落 $RUNNER_TEMP，不落在仓里，免得下一步 glob('**/*.json') 把它读进去。
         env:
-          AUDIT_ALLOW: skills/coopanion-forge/scripts/security_audit.py,scripts/profile_drift.py,tools/sync_kernel.py,platform/deltas.json
+          AUDIT_ALLOW: skills/coopanion-forge/scripts/security_audit.py,tools/profile_drift.py,tools/sync_kernel.py,platform/deltas.json
         run: |
           rc=0
           python skills/coopanion-forge/scripts/security_audit.py . --allow "$AUDIT_ALLOW" --include-docs --json > "$RUNNER_TEMP/audit-docs.json" || rc=$?
@@ -84,7 +84,7 @@ jobs:
         # 2026-11-17 起改成阻塞步（仓主定「warning 当 error」）。两条都不再带 || true。
         # 本机实测两步都退 0，所以这不是把已知红灯放进来，是把「以后悄悄多出盲区」这条路堵掉。
         env:
-          AUDIT_ALLOW: skills/coopanion-forge/scripts/security_audit.py,scripts/profile_drift.py,tools/sync_kernel.py,platform/deltas.json
+          AUDIT_ALLOW: skills/coopanion-forge/scripts/security_audit.py,tools/profile_drift.py,tools/sync_kernel.py,platform/deltas.json
         run: |
           python skills/coopanion-forge/scripts/security_audit.py . --allow "$AUDIT_ALLOW" --fail-unclear
           python skills/coopanion-forge/scripts/security_audit.py . --allow "$AUDIT_ALLOW" --strict-placeholder
@@ -94,7 +94,7 @@ jobs:
         # 但那等于把假绿重新请回来，先跟仓主确认。
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/profile_drift.py --strict
+        run: python tools/profile_drift.py --strict
 
       - name: '模板类型检查：装依赖（装不上时下一步只做语法兜底，并大声宣布）'
         # 目录用 glob 发现，不写死 world provider bot：写死三值时新增第四类模板目录带坏文件

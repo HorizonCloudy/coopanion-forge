@@ -22,7 +22,7 @@
 3. 索引仓脚本名单与本仓 `INDEX_SCRIPTS`。上游那份是 N.E.K.O 的文件名。
 4. 上游自测里针对 N.E.K.O 路径的用例。搬过来只会测一个本仓不用的分支。
 
-下次 bump 的做法：先看 `git diff <上次ack的sha>..-- scripts/profile_drift.py` 的上游侧改动，
+下次 bump 的做法：先看 `git diff <上次ack的sha>..-- scripts/profile_drift.py（上游侧路径；本仓副本已归置到 tools/profile_drift.py）` 的上游侧改动，
 按上面这个格式逐条判「并 / 不并 + 理由」，然后才跑 `--port-done`。别攒着。
 
 

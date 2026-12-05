@@ -14,7 +14,7 @@ synced by tools/sync_kernel.py --apply
   verbatim  .gitignore
   verbatim  LICENSE
   delta     NOTICE
-  delta     scripts/generate_roster_tables.py
+  delta     tools/generate_roster_tables.py
   delta     skills/coopanion-forge/references/constitution.md
   delta     skills/coopanion-forge/references/workflows.md
   delta     skills/coopanion-forge/references/security-checklist.md
@@ -23,7 +23,7 @@ synced by tools/sync_kernel.py --apply
   delta     skills/coopanion-forge/scripts/security_audit.py
   override  skills/coopanion-forge/references/contract-approval.example.json
   override  .github/workflows/sync-check.yml
-  port      scripts/profile_drift.py
+  port      tools/profile_drift.py
 
 平台件（永不从上游搬）：
   README.md

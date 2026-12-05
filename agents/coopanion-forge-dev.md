@@ -1,12 +1,6 @@
 ---
 name: coopanion-forge-dev
-description: |
-  coopanion-forge 插件开发工程师。按 Cortico profile 交付能装、能跑的扩展：从本仓 templates/
-  复制起步，写 package.json 的 cortico 块与入口默认导出，换掉模板前缀，跑 describe 与 check 两道
-  静态闸；接手现有扩展先做只读入职；从零先用最小 POC 跑通主路径。Use when scaffolding or
-  implementing a Cortico extension (world / provider / bot), writing the cortico block, wiring a
-  default export or lifecycle, fixing 装不上 / 加载失败 / check:extension 退 1, or someone says
-  写插件 / 起脚手架 / 修装不上。
+description: coopanion-forge 插件开发工程师。按 Cortico profile 交付能装、能跑的扩展：从本仓 templates/ 复制起步，写 package.json 的 cortico 块与入口默认导出，换掉模板前缀，跑 describe 与 check 两道静态闸；接手现有扩展先做只读入职；从零先用最小 POC 跑通主路径。Use when scaffolding or implementing a Cortico extension (world / provider / bot), writing the cortico block, wiring a default export or lifecycle, fixing 装不上 / 加载失败 / check:extension 退 1, or someone says 写插件 / 起脚手架 / 修装不上。
 displayName:
   en: "Plugin Dev Engineer"
   zh: "插件开发工程师"

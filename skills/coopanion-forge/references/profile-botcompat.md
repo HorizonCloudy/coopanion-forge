@@ -475,7 +475,7 @@
 命令按本次取证快照写；快照目录不在了就按 §1.3 的 sha 重新浅克隆再跑。任一探针锚消失 → 对应章节
 按上游新 main 重核后才准用；重核不了 → 该章标 [未核验]，不许照抄旧结论。
 
-谁来跑这九条：fleet 仓的 `doctor.py` 按 `spec/pins.json` 跑。本仓的 `scripts/profile_drift.py` 只认 Cortico 与 Coopanion 两个上游，跑不了这份文件：它的 PATH_RE 见 `src/` 前缀就归给 Cortico，于是 §3.4 的 `src/ws.ts:52-53 @4109eb95c`（Koishi 适配器侧路径）被读成上游 404。别拿那条报错当结论。
+谁来跑这九条：fleet 仓的 `doctor.py` 按 `spec/pins.json` 跑。本仓的 `tools/profile_drift.py` 只认 Cortico 与 Coopanion 两个上游，跑不了这份文件：它的 PATH_RE 见 `src/` 前缀就归给 Cortico，于是 §3.4 的 `src/ws.ts:52-53 @4109eb95c`（Koishi 适配器侧路径）被读成上游 404。别拿那条报错当结论。
 
 ```
 P1  neko SDK 空间锚：

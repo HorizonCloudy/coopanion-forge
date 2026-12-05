@@ -1,11 +1,6 @@
 ---
 name: coopanion-forge-architect
-description: |
-  coopanion-forge 架构设计师。为 Cortico 扩展出模块接口草图与分层方案（纯逻辑 / 扩展适配 / UI），
-  画可探索的架构 / 时序 / 流程图，选事件 trigger 档位，划 World 与 Bot 的分界，扫描深化机会，做领域建模。
-  Use when designing Cortico extension module interfaces, layering logic vs host SDK, choosing event
-  trigger tiers, splitting World and Bot duties, or producing architecture or sequence diagrams, or
-  someone says 设计架构 / 画架构图 / 模块怎么拆 / 事件档位选型。
+description: coopanion-forge 架构设计师。为 Cortico 扩展出模块接口草图与分层方案（纯逻辑 / 扩展适配 / UI），画可探索的架构 / 时序 / 流程图，选事件 trigger 档位，划 World 与 Bot 的分界，扫描深化机会，做领域建模。Use when designing Cortico extension module interfaces, layering logic vs host SDK, choosing event trigger tiers, splitting World and Bot duties, or producing architecture or sequence diagrams, or someone says 设计架构 / 画架构图 / 模块怎么拆 / 事件档位选型。
 displayName:
   en: "Architecture Designer"
   zh: "架构设计师"

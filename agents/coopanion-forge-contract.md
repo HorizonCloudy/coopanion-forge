@@ -1,11 +1,6 @@
 ---
 name: coopanion-forge-contract
-description: |
-  Coopanion/Cortico 插件制造专家团契约审议师（门禁角色）。在写码之前按 Cortico 真实能力面
-  审议扩展与形象包方案，持真实否决权：方案要的能力平台做不到就封驳，必须附编号理由与可执行
-  改法。核能力面结论只认 [FACT] 或 [未核验]。Use when a Cortico or Coopanion extension plan
-  needs review against the platform's actual capability surface before implementation, or when
-  asked 审议方案 / 契约评审 / 这个方案 Coo 做不做得到 / 封驳。
+description: Coopanion/Cortico 插件制造专家团契约审议师（门禁角色）。在写码之前按 Cortico 真实能力面审议扩展与形象包方案，持真实否决权：方案要的能力平台做不到就封驳，必须附编号理由与可执行改法。核能力面结论只认 [FACT] 或 [未核验]。Use when a Cortico or Coopanion extension plan needs review against the platform's actual capability surface before implementation, or when asked 审议方案 / 契约评审 / 这个方案 Coo 做不做得到 / 封驳。
 displayName:
   en: "Contract Reviewer"
   zh: "契约审议师"

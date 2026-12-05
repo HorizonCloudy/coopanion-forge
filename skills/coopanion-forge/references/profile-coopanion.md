@@ -11,7 +11,7 @@
 > 2. 一行只放一个文件的路径。同文件的其他行号写「同文件 `:212`」这种形式，安全。
 > 3. 路径之后别出现不属于它的数字。`maxItems: 6`、`slice(0, 300)`、`11 种` 这类会被当成行号吃进去，要写在路径之前，或改成中文数字。
 > 4. 探针只核 Cortico、Coopanion、cortico-extensions 三个仓。cortico-world-vtuber 与 Coopanion 根的 `console/**`、`app/*.cjs` 不在路由表里，写裸文件名（如 `world.ts:1510`）让它跳过，并在正文说明「探针不收」。
-> 本会话 2026-11-16 就一次写坏 21 条锚点（全是第 1、3 条），`profile_drift.py` 当场抓到，逐条改回后 98 条全绿。合完任何 prose 改动都要跑一次 `python -I scripts/profile_drift.py`。
+> 本会话 2026-11-16 就一次写坏 21 条锚点（全是第 1、3 条），`profile_drift.py` 当场抓到，逐条改回后 98 条全绿。合完任何 prose 改动都要跑一次 `python -I tools/profile_drift.py`。
 
 > 核验日期：2026-11-15 首核，2026-11-16 主理人会话复核一轮。首核方式 = 四仓快照 + 本机宿主内置副本 + 索引仓全量现算。
 > 证据只读 `<SURVEY>/reports/`。出处写成（文件 §节）。行号紧跟路径。

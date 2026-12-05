@@ -34,7 +34,7 @@ add(C, "> 本文件是全团最高行为准则（提炼自原 NEKO 团《执行�
 # 上游那版把一份 references/neko/ 下的文档列进 COUNT_FILES，本包不发那个目录，
 # --check 会 FileNotFoundError 直接崩（实测）。换成扫 marketplace.json：
 # 现在它没有人数声明，扫它是为了将来有人写进去时能被抓住。
-RT = "scripts/generate_roster_tables.py"
+RT = "tools/generate_roster_tables.py"
 RT_OLD = "\n".join([
     "               # 2026-11-17 补：这份参考文档里写着「1 主理人 + 13 专家」，是活声明，",
     "               # 以前不在名单里，人数改了它不动，--check 照样退 0（终检 sweep 第 19 条）。",
@@ -63,6 +63,20 @@ add(RT, "            if (rel in COUNT_FILES or rel in COUNT_EXEMPT\n"
     "扫描跳过改写台账与 override（里面引的是锚点原文）、草稿与整改账（按日期记账），都不是活声明。"
     "上游 W11 A3 把尾巴匹配换成精确相对路径以后，本仓这两条也改成精确路径："
     "endswith 让任何以此结尾的文件整文件豁免，docs/evil-_GATE-PROFILE.md 那种冒名写法实测能藏住错数")
+# 2026-11-28 结构归一：本仓把 scripts/ 并进 tools/，docstring 的用法行跟着改。
+# 上游仍住在 scripts/，这条改写只影响本仓落盘文本，上游路径引用不动。
+add(RT, "\n".join([
+    "  python scripts/generate_roster_tables.py --check   # 只比对与校验，不改文件（CI 用）",
+    "  python scripts/generate_roster_tables.py --write   # 重新生成表格并同步人数声明",
+    "  python scripts/generate_roster_tables.py --self-test  # 人数改写的自检",
+]), "\n".join([
+    "  python tools/generate_roster_tables.py --check   # 只比对与校验，不改文件（CI 用）",
+    "  python tools/generate_roster_tables.py --write   # 重新生成表格并同步人数声明",
+    "  python tools/generate_roster_tables.py --self-test  # 人数改写的自检",
+]), "用法行路径随本仓 tools/ 归置（2026-11-28 结构归一）")
+add(RT, "运行 python scripts/generate_roster_tables.py --write",
+    "运行 python tools/generate_roster_tables.py --write",
+    "结论提示里的重跑命令随本仓 tools/ 归置（2026-11-28 结构归一）")
 
 W = "skills/coopanion-forge/references/workflows.md"
 A1 = ("- 与契约门禁的分工：1a 判「该不该由本团做」，第 3 步判「平台能不能做到」。"

@@ -1,6 +1,6 @@
 # coopanion-forge —— Cortico / Coopanion 插件制造专家团
 
-日期：2026-11-15
+日期：2026-11-15（2026-11-28 结构归一并完成 zcode 适配，改动台账见 AUDIT.md 当日条目）
 
 ## 一句话定位
 
@@ -8,7 +8,7 @@
 
 ## 成员名册
 
-名册唯一来源是仓库根 `roster.json`。下表由 `python scripts/generate_roster_tables.py --write` 生成。标记之间不得手改；CI 用 `--check` 拦截漂移。
+名册唯一来源是仓库根 `roster.json`。下表由 `python tools/generate_roster_tables.py --write` 生成。标记之间不得手改；CI 用 `--check` 拦截漂移。
 
 <!-- BEGIN roster:readme -->
 | Agent ID | 角色 | 名号 | 职责 |
@@ -52,30 +52,50 @@ N.E.K.O 平台插件不归本团。N.E.K.O 的插件工作走上游 HorizonCloud
 
 ## 安装
 
+### zcode（第一宿主）
+
+推荐跑脚本，先预演再落盘：
+
+```
+python -I tools/install_hosts.py --hosts '~/.zcode'
+python -I tools/install_hosts.py --hosts '~/.zcode' --apply
+```
+
+装完有三样东西：
+
+- `~/.zcode/agents/coopanion-forge-*.md`：14 个人设，zcode 的真子代理（Settings → Subagents 可见）。
+- `~/.zcode/skills/coopanion-forge/`：知识库 skill，含平台 profile、工作流手册与两道门禁脚本。
+- `~/.zcode/commands/coopanion-forge.md`：斜杠命令 `/coopanion-forge`，团队入口，把任务书交给主理人。
+
+只装到某个项目里用（工作区级）：`python -I tools/install_hosts.py --hosts '<项目根>/.zcode' --apply`。zcode 的发现顺序里工作区资源优先于用户级，想在某项目临时换一版就装一份工作区级。
+
+zcode 也能把本仓当插件装（它认 `.claude-plugin/` 清单），但插件缓存是版本化目录，agents 里的 `${FORGE_HOME}` 占位符没法在安装期换成真实 skill 路径，装出来的是带着字面占位符的坏副本。**agents 一律走上面的脚本；插件安装这条路本仓不承诺。**
+
 ### Claude Code
 
-本仓库即插件。`.claude-plugin/plugin.json` 是插件清单，`.claude-plugin/marketplace.json` 的单条目 `coopanion-forge` 指向 `./`。通过插件市场安装，或把仓库目录作为本地插件目录加入。
+本仓库即插件。`.claude-plugin/plugin.json` 是插件清单，`.claude-plugin/marketplace.json` 的单条目 `coopanion-forge` 指向 `./`。通过插件市场安装，或把仓库目录作为本地插件目录加入。脚本同样可用：`python -I tools/install_hosts.py --hosts '~/.claude' --apply`（agents 剥掉 `displayName`/`profession`/`maxTurns`，commands 装进 `~/.claude/commands/`）。
 
 ### Codex
 
 推荐跑脚本：`python -I tools/install_hosts.py`（预演），确认后加 `--apply`。
-手工做法：把 `skills/coopanion-forge/` 复制到 `~/.codex/skills/coopanion-forge/`，把 `agents/*.md` 复制到 `~/.codex/agents/`，把 `codex/prompts/coopanion-forge.md` 复制到 `~/.codex/prompts/`。手工复制要自己完成下面三条规则里的事。
+手工做法：把 `skills/coopanion-forge/` 复制到 `~/.codex/skills/coopanion-forge/`，把 `agents/*.md` 复制到 `~/.codex/agents/`，把 `codex/prompts/coopanion-forge.md` 复制到 `~/.codex/prompts/`。手工复制要自己完成下面四条规则里的事。
 
-### zcode
+### 复制时要做到的四点
 
-`python -I tools/install_hosts.py --hosts '~/.zcode' --apply`，或手工把 `agents/*.md` 放进 `~/.zcode/agents/`、把 `skills/coopanion-forge/` 放进 `~/.zcode/skills/coopanion-forge/`。
+手工复制会漏掉这些点，装出来的副本看着在、跑起来报错：
 
-### 复制时要做到的三点
-
-手工复制会漏掉这三点，装出来的副本看着在、跑起来报错：
-
-1. `skills/` 下的文件按字节复制，不要做文本往返。`${FORGE_HOME}` 是 SKILL.md 自己解释的
+1. `skills/` 与 `commands/` 下的文件按字节复制，不要做文本往返。`${FORGE_HOME}` 是 SKILL.md 自己解释的
    运行时占位符，必须留在原文里。
 2. `agents/*.md` 里的 `${FORGE_HOME}` 要换成该宿主的 skill 目录绝对路径。
-3. Claude Code 不认 `displayName`、`profession`、`maxTurns` 这三个 frontmatter 键，
+3. `agents/*.md` 与 SKILL.md 的 `description` 必须是单行。zcode 的 frontmatter 是扁平解析器，只认
+   单行顶层键；`description: |` 这种多行块标量在 zcode 里只读到一个字面的 `|`（2026-11-28 已全部单行化）。
+4. Claude Code 不认 `displayName`、`profession`、`maxTurns` 这三个 frontmatter 键，
    装到 `~/.claude/agents/` 时要去掉。Codex 与 zcode 保留。
+   另外把 `commands/*.md` 放进宿主的 `commands/` 目录（zcode 与 Claude Code 认；Codex 没有，
+   它的入口是 `codex/prompts/`）。
 
-脚本 `tools/install_hosts.py` 默认覆盖 `.codex`、`.claude`、`.zcode`，`--hosts` 可加别的宿主目录。它跑 `--self-test` 是 8 项检查，已在 CI 里。
+脚本 `tools/install_hosts.py` 默认覆盖 `.codex`、`.claude`、`.zcode`，`--hosts` 可加别的宿主目录，
+宿主差异集中在脚本顶上的 `HOST_SPECS` 表里。它跑 `--self-test` 是 12 项检查，已在 CI 里。
 
 只复制 git 跟踪的文件。工作区里的 `_draft-p*.md`、`_GATE-PROFILE.md`、`*.bak-anchors`
 与 `__pycache__/` 是本机工作产物，不进宿主。脚本不删宿主里的独有文件，
@@ -90,10 +110,15 @@ N.E.K.O 平台插件不归本团。N.E.K.O 的插件工作走上游 HorizonCloud
 在仓库根运行。CI（`.github/workflows/sync-check.yml`）跑的就是这些 `--self-test` 与 `--check`。内核基线门禁 `tools/sync_kernel.py --check` 要一份 plugin-forge 的本地检出（`--upstream` 或 `FORGE_UPSTREAM`），CI 里没有那份检出，所以 CI 不含内核漂移这一步，它只在本地跑。 CI 里另有三步是阻塞的：两个严格档旗标（`--fail-unclear`、`--strict-placeholder`）与锚点漂移探针。探针连上游取不到也算失败，不给你「没查到所以当没事」的空子。这三步在 2026-11-17 之前是 report-only。
 
 ```
-python scripts/generate_roster_tables.py --self-test
-python scripts/generate_roster_tables.py --check
+python tools/generate_roster_tables.py --self-test
+python tools/generate_roster_tables.py --check
 python skills/coopanion-forge/scripts/check_contract_approval.py --self-test
 python skills/coopanion-forge/scripts/security_audit.py --self-test
+python tools/install_hosts.py --self-test
+python tools/gen_deltas.py --check
+python tools/check_templates.py --self-test
+python tools/check_templates.py --check
+python tools/sync_kernel.py --self-test
 ```
 
 `--self-test` 跑脚本内置自检。`--check` 只比对与校验，不改文件；名册表或人数漂移时退出码 1。
@@ -108,7 +133,7 @@ python -I tools/sync_kernel.py --self-test
 
 `--check` 只报漂移，不写文件。`--apply` 搬内核并记录基线 sha。退出码 0 表示一致，1 表示有漂移，2 表示上游 ref 读不到。
 
-移植件（`scripts/profile_drift.py`）不走自动覆盖：`--apply` 只把上游原文放到仓库外的
+移植件（`tools/profile_drift.py`）不走自动覆盖：`--apply` 只把上游原文放到仓库外的
 `-kernel-incoming/`。本仓副本对到哪个上游 sha，记在 `platform/port-ack.json`。
 上游到了新 sha 而 ack 还是旧值，`--check` 就报「移植件待手搬」并退 1。
 手搬完再跑 `python -I tools/sync_kernel.py --port-done --ref <sha>` 确认。
@@ -121,11 +146,14 @@ python -I tools/sync_kernel.py --self-test
 
 ```
 agents/                          人设文件；编制唯一来源是 roster.json
+commands/                        zcode / Claude Code 的斜杠命令入口（/coopanion-forge）
 skills/coopanion-forge/references/  宪法、工作流手册、平台契约 profile-coopanion.md、风格与自检清单
 skills/coopanion-forge/scripts/     check_contract_approval.py（契约门禁）、security_audit.py（安全扫描）
-scripts/                         generate_roster_tables.py（名册表生成）
-tools/                           sync_kernel.py（内核基线同步）、install_hosts.py（装到各宿主）、
-                                 check_templates.py（模板与来源清单的一致性）
+tools/                           本仓维护工具（scripts/ 已于 2026-11-28 并入）：
+                                 generate_roster_tables.py（名册表生成）、profile_drift.py（锚点漂移探针）、
+                                 sync_kernel.py（内核基线同步）、install_hosts.py（装到各宿主）、
+                                 check_templates.py（模板一致性）、gen_deltas.py（改写台账生成）、
+                                 normalize_anchors.py / fix_ambiguous_anchors.py / patch_drift.py（一次性工具）
 templates/                       world / provider / bot 三份扩展骨架：上游 Cortico 的逐字副本
                                  PROVENANCE.json 记来源与逐文件 sha256，TEAM.md 是本团口径
 platform/kernel-deltas/          与上游内核的平台差异清单

@@ -1,6 +1,6 @@
 {
   "schema": "coopanion-forge/roster@1",
-  "source_of_truth": "本文件是团队名册与成员表的唯一来源；README、SKILL.md、lead 文档中的名册表格和人数声明由 scripts/generate_roster_tables.py 从本文件生成，不得手改。",
+  "source_of_truth": "本文件是团队名册与成员表的唯一来源；README、SKILL.md、lead 文档中的名册表格和人数声明由 tools/generate_roster_tables.py 从本文件生成，不得手改。",
   "updated": "2026-11-15",
   "members": [
     {

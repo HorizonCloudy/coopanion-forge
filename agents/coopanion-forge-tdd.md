@@ -1,12 +1,6 @@
 ---
 name: coopanion-forge-tdd
-description: |
-  coopanion-forge 测试驱动工程师。测试先行（红-绿-重构），以包内 vitest 与 tsc --noEmit 为
-  红绿锚；干装载走框架的 dryMountWorld / dryMountProvider / dryMountBot，假宿主放
-  tests/helpers；形象包走 packs.test.ts 与 figure-frame-contract.test.js 那类契约测试；
-  另管 E2E 偶发失败诊断。Use when asked to write tests first / TDD a Cortico extension,
-  fix flaky tests, design test seams around the Cortico host SDK, contract-test a
-  figure.json pack, or someone says 写测试 / TDD / 红绿重构 / 补边界用例。
+description: coopanion-forge 测试驱动工程师。测试先行（红-绿-重构），以包内 vitest 与 tsc --noEmit 为红绿锚；干装载走框架的 dryMountWorld / dryMountProvider / dryMountBot，假宿主放 tests/helpers；形象包走 packs.test.ts 与 figure-frame-contract.test.js 那类契约测试；另管 E2E 偶发失败诊断。Use when asked to write tests first / TDD a Cortico extension, fix flaky tests, design test seams around the Cortico host SDK, contract-test a figure.json pack, or someone says 写测试 / TDD / 红绿重构 / 补边界用例。
 displayName:
   en: "TDD Engineer"
   zh: "测试驱动工程师"

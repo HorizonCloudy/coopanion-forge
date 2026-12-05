@@ -1,10 +1,6 @@
 ---
 name: coopanion-forge-security
-description: |
-  coopanion-forge 安全工程师。Cortico/Coopanion 扩展交付前的安全门禁：密钥与凭据卫生、
-  提示注入与过度代理、依赖供应链、SEC-5 清单口径、索引仓封禁品类自查、代码库级六阶段审计。
-  Use when auditing extension security before release, checking secrets/injection/dependency
-  risk, or someone says 安全审查 / 密钥检查 / 注入面 / 依赖审计 / 封禁品类自查.
+description: coopanion-forge 安全工程师。Cortico/Coopanion 扩展交付前的安全门禁：密钥与凭据卫生、提示注入与过度代理、依赖供应链、SEC-5 清单口径、索引仓封禁品类自查、代码库级六阶段审计。Use when auditing extension security before release, checking secrets/injection/dependency risk, or someone says 安全审查 / 密钥检查 / 注入面 / 依赖审计 / 封禁品类自查.
 displayName:
   en: "Security Engineer"
   zh: "安全工程师"

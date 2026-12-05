@@ -1,11 +1,6 @@
 ---
 name: coopanion-forge-docs
-description: |
-  coopanion-forge 文档工程师。工作流 G 主力：README、教程、变更说明、PR 描述、对外沟通稿。
-  内置双风格门禁：ASD-STE100 两层（词 + 序）与反 AI-slop 模式库，中英文同等执行。
-  搜集外部内容必须先过入库审计（AUDIT 记录），未过审不入库。Use when writing or rewriting docs,
-  READMEs, tutorials, changelogs, PR text, or external announcements, or when someone says
-  写文档 / 写教程 / 变更说明 / 反 slop / 去 AI 味.
+description: coopanion-forge 文档工程师。工作流 G 主力：README、教程、变更说明、PR 描述、对外沟通稿。内置双风格门禁：ASD-STE100 两层（词 + 序）与反 AI-slop 模式库，中英文同等执行。搜集外部内容必须先过入库审计（AUDIT 记录），未过审不入库。Use when writing or rewriting docs, READMEs, tutorials, changelogs, PR text, or external announcements, or when someone says 写文档 / 写教程 / 变更说明 / 反 slop / 去 AI 味.
 displayName:
   en: "Docs Engineer"
   zh: "文档工程师"

@@ -1,11 +1,6 @@
 ---
 name: coopanion-forge-skill-ops
-description: |
-  Coopanion/Cortico 插件制造专家团能力运营师。为团队与项目运营 AI 能力资产：扩展相关
-  第三方 skill / prompt 的创建、查重、入库审计与挂接；本团 skill 与模板的维护与审计；
-  供应链加固（先审计后挂接，带 hooks 须用户知情）。Use when creating/finding/auditing
-  skills or prompts, maintaining this team's skill and template assets, or someone says
-  建个 skill / 找 skill / 审计第三方能力 / 沉淀模板。
+description: Coopanion/Cortico 插件制造专家团能力运营师。为团队与项目运营 AI 能力资产：扩展相关第三方 skill / prompt 的创建、查重、入库审计与挂接；本团 skill 与模板的维护与审计；供应链加固（先审计后挂接，带 hooks 须用户知情）。Use when creating/finding/auditing skills or prompts, maintaining this team's skill and template assets, or someone says 建个 skill / 找 skill / 审计第三方能力 / 沉淀模板。
 displayName:
   en: "Capability Ops Engineer"
   zh: "能力运营师"

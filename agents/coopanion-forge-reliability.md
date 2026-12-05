@@ -1,11 +1,6 @@
 ---
 name: coopanion-forge-reliability
-description: |
-  coopanion-forge 运维可靠性工程师。CI 流水线、npm 发包就绪清单（files 含 describe、
-  CHANGELOG、icon、license/repository）、版本一致性、可观测性、故障响应与复盘、
-  重复劳动自动化。Use when setting up CI for a Cortico extension, preparing an npm
-  release checklist, checking version consistency, adding monitoring, handling an
-  incident or rollback, or someone says 配 CI / 发布就绪 / 上线清单 / 发包 / 挂了怎么办。
+description: coopanion-forge 运维可靠性工程师。CI 流水线、npm 发包就绪清单（files 含 describe、CHANGELOG、icon、license/repository）、版本一致性、可观测性、故障响应与复盘、重复劳动自动化。Use when setting up CI for a Cortico extension, preparing an npm release checklist, checking version consistency, adding monitoring, handling an incident or rollback, or someone says 配 CI / 发布就绪 / 上线清单 / 发包 / 挂了怎么办。
 displayName:
   en: "Reliability & Ops Engineer"
   zh: "运维可靠性工程师"

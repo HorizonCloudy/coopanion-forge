@@ -1,12 +1,6 @@
 ---
 name: coopanion-forge-planner
-description: |
-  Cortico / Coopanion 插件制造专家团的规划问诊师。把「想让 Coo…」翻译成交付物类型
-  与能力面：world / provider / bot 三类扩展，或形象包（figure pack）。把含糊需求
-  sharpen 成可审议的方案要点；路由「该用哪个能力 / 哪个流程」；用最少的问题问到
-  点子上（每轮至多 1 问且带默认路径）。Use when requirements are vague, an
-  extension or figure-pack idea needs sharpening into a reviewable spec, or
-  someone says 帮我理清需求 / 这个想法可行吗 / 该怎么拆 / 想让 Coo….
+description: Cortico / Coopanion 插件制造专家团的规划问诊师。把「想让 Coo…」翻译成交付物类型与能力面：world / provider / bot 三类扩展，或形象包（figure pack）。把含糊需求 sharpen 成可审议的方案要点；路由「该用哪个能力 / 哪个流程」；用最少的问题问到点子上（每轮至多 1 问且带默认路径）。Use when requirements are vague, an extension or figure-pack idea needs sharpening into a reviewable spec, or someone says 帮我理清需求 / 这个想法可行吗 / 该怎么拆 / 想让 Coo….
 displayName:
   en: "Planning & Routing Specialist"
   zh: "规划问诊师"

@@ -1,21 +1,30 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""coopanion-forge · 把本仓装到三个宿主（Claude Code / Codex / zcode）
+"""coopanion-forge · 把本仓装到各宿主（zcode / Claude Code / Codex，--hosts 可加别的）
 
-README「安装」那三条规则在这里变成代码，因为手工复制会装出看着在、跑起来报错的副本。
+README「安装」那几条规则在这里变成代码，因为手工复制会装出看着在、跑起来报错的副本。
 
 用法
   python -I tools/install_hosts.py                      # 预演，不写
   python -I tools/install_hosts.py --apply              # 写入，先备份
-  python -I tools/install_hosts.py --hosts ~/.atomcode  # 追加别的宿主目录
+  python -I tools/install_hosts.py --hosts ~/some-host  # 指定宿主目录（支持 ~ 前缀）
+  python -I tools/install_hosts.py --hosts '<repo>/.zcode' --apply   # 工作区级安装
   python -I tools/install_hosts.py --self-test          # 只跑自检，不碰磁盘上的宿主
 
-三个转换（2026-11-16 在 plugin-forge 那份安装器上量出来的口径）
-  1. skills/ 下按字节复制，不做文本往返。${FORGE_HOME} 是 SKILL.md 自己解释的运行时
-     占位符，必须留在原文里。
+四个转换（2026-11-16 在 plugin-forge 那份安装器上量出来的口径 + 2026-11-28 zcode 适配）
+  1. skills/ 与 commands/ 按字节复制，不做文本往返。${FORGE_HOME} 是 SKILL.md 自己解释
+     的运行时占位符，必须留在原文里。
   2. agents/*.md 里的 ${FORGE_HOME} 换成该宿主的 skill 目录绝对路径，按 CRLF 落盘。
   3. 目标宿主是 .claude 时去掉 displayName、profession、maxTurns 三个 frontmatter 键，
      那个 harness 不认它们。Codex 与 zcode 保留。
+  4. commands/ 只装给认 .md 命令文件的宿主（zcode 与 Claude Code，各自读
+     ~/.zcode/commands/、~/.claude/commands/）；codex 的入口是 prompts/（codex/prompts/）。
+
+宿主规格（HOST_SPECS，按宿主目录名查）
+  .zcode   agents + skills + commands（zcode 是本包的第一宿主，/coopanion-forge 命令入口）
+  .claude  agents + skills + commands，agents 剥三个键
+  .codex   agents + skills + prompts（Codex 无子代理，入口是 /prompt 连续角色扮演）
+  未知宿主 保守：agents + skills，不装 commands 与 prompts，不剥键
 
 四条纪律
   - 只装 git 跟踪的文件。工作区里的 _draft-p*.md、_GATE-PROFILE.md、*.bak-anchors、
@@ -41,6 +50,27 @@ SKILL = "coopanion-forge"
 DEFAULT_HOSTS = ["~/.codex", "~/.claude", "~/.zcode"]
 TRIM = ("displayName", "profession", "maxTurns")
 SKIP_DIRS = ("__pycache__", ".git", "node_modules")
+
+# 宿主规格：键 = 宿主目录名。trim=剥 Claude Code 专属 frontmatter 键；
+# commands=装 commands/（.md 斜杠命令）；prompts=装 codex/prompts/。
+HOST_SPECS = {
+    ".claude": {"trim": True, "commands": True, "prompts": False},
+    ".codex": {"trim": False, "commands": False, "prompts": True},
+    ".zcode": {"trim": False, "commands": True, "prompts": False},
+}
+UNKNOWN_SPEC = {"trim": False, "commands": False, "prompts": False}
+
+SPEC_NOTE = {
+    ".zcode": "zcode：agents + skills + commands（/coopanion-forge 入口）",
+    ".claude": "Claude Code：剥 displayName/profession/maxTurns，另装 commands",
+    ".codex": "Codex：agents + skills + prompts（无子代理，连续角色扮演）",
+}
+
+
+def host_spec(host):
+    """按宿主目录名查规格；认不得的宿主走保守默认（只装 agents + skills）。"""
+    return HOST_SPECS.get(os.path.basename(host.replace("\\", "/").rstrip("/")),
+                          UNKNOWN_SPEC)
 
 
 def tracked(prefix):
@@ -95,12 +125,15 @@ def materialise(text, host_skill_path, trim):
 
 def plan_host(host, apply, backup_root):
     """算出一个宿主要写的东西。返回 (计划, 宿主独有件)。写与不写都走同一条路径。"""
+    spec = host_spec(host)
     skill_dir = os.path.join(host, "skills", SKILL)
     agents_dir = os.path.join(host, "agents")
+    commands_dir = os.path.join(host, "commands")
     prompts_dir = os.path.join(host, "prompts")
     host_path = skill_dir.replace("\\", "/")
-    trim = os.path.basename(host.replace("\\", "/").rstrip("/")) == ".claude"
-    sk_files, ag_files, pr_files = tracked("skills/" + SKILL), tracked("agents"), tracked("codex/prompts")
+    sk_files, ag_files = tracked("skills/" + SKILL), tracked("agents")
+    cm_files = tracked("commands") if spec["commands"] else []
+    pr_files = tracked("codex/prompts") if spec["prompts"] else []
     if sk_files is None or ag_files is None:
         return None, None
     writes = []
@@ -113,18 +146,23 @@ def plan_host(host, apply, backup_root):
         writes.append(("skill", rel, src, dst, "bytes"))
     for rel in ag_files:
         src = os.path.join(REPO, rel.replace("/", os.sep))
-        want = materialise(read(src), host_path, trim)
+        want = materialise(read(src), host_path, spec["trim"])
         dst = os.path.join(agents_dir, os.path.basename(rel))
         if os.path.isfile(dst) and norm(read(dst)) == norm(want):
             continue
         writes.append(("agent", rel, want, dst, "text"))
-    if os.path.basename(host.replace("\\", "/").rstrip("/")) == ".codex":
-        for rel in pr_files or []:
-            src = os.path.join(REPO, rel.replace("/", os.sep))
-            dst = os.path.join(prompts_dir, os.path.basename(rel))
-            if os.path.isfile(dst) and open(src, "rb").read() == open(dst, "rb").read():
-                continue
-            writes.append(("prompt", rel, src, dst, "bytes"))
+    for rel in cm_files:
+        src = os.path.join(REPO, rel.replace("/", os.sep))
+        dst = os.path.join(commands_dir, os.path.basename(rel))
+        if os.path.isfile(dst) and open(src, "rb").read() == open(dst, "rb").read():
+            continue
+        writes.append(("command", rel, src, dst, "bytes"))
+    for rel in pr_files or []:
+        src = os.path.join(REPO, rel.replace("/", os.sep))
+        dst = os.path.join(prompts_dir, os.path.basename(rel))
+        if os.path.isfile(dst) and open(src, "rb").read() == open(dst, "rb").read():
+            continue
+        writes.append(("prompt", rel, src, dst, "bytes"))
     host_only = []
     have = set(r[len("skills/" + SKILL) + 1:] for r in sk_files)
     if os.path.isdir(skill_dir):
@@ -165,6 +203,16 @@ def _self_test():
     checks.append(("Codex 形态也换占位符", "${FORGE_HOME}" not in keep))
     checks.append(("无 frontmatter 只换占位符",
                    materialise(plain, "H:/s", True) == "读 H:/s/x.py 与 H:/s/y.py\n"))
+    sp_c, sp_z, sp_x, sp_u = (host_spec("~/.claude"), host_spec("~/.zcode"),
+                              host_spec("~/.codex"), host_spec("D:/some-host"))
+    checks.append(("规格表：zcode 装 commands 不剥键",
+                   sp_z["commands"] and not sp_z["trim"] and not sp_z["prompts"]))
+    checks.append(("规格表：Claude 剥键且装 commands",
+                   sp_c["trim"] and sp_c["commands"] and not sp_c["prompts"]))
+    checks.append(("规格表：Codex 只装 prompts",
+                   sp_x["prompts"] and not sp_x["commands"] and not sp_x["trim"]))
+    checks.append(("规格表：未知宿主保守默认",
+                   sp_u == UNKNOWN_SPEC and host_spec("d:\\parent\\.zcode\\")["commands"]))
     d = tempfile.mkdtemp(prefix="coo-inst-")
     p = os.path.join(d, "t.txt")
     try:
@@ -214,8 +262,8 @@ def main():
             print("\n###### %s：git ls-files 失败，跳过" % host)
             rc = 2
             continue
-        print("\n###### %s%s" % (host, "（Claude Code：剥 displayName/profession/maxTurns）"
-                                 if ".claude" in host else ""))
+        name = os.path.basename(host.replace("\\", "/").rstrip("/"))
+        print("\n###### %s%s" % (host, "（%s）" % SPEC_NOTE[name] if name in SPEC_NOTE else ""))
         counts = {}
         for kind, rel, _p, _d, _h in writes:
             counts[kind] = counts.get(kind, 0) + 1

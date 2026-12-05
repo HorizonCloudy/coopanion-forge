@@ -1,11 +1,6 @@
 ---
 name: coopanion-forge-simplifier
-description: |
-  coopanion-forge 极简工程师。出删改清单：删死代码、删用不上的 cortico 块字段、
-  删多余面板块、删误用的事件档位声明、删多写的 describe 内容；
-  用最懒但真能用的方案替换复杂实现，重构时最小差异优先。Use when asked to simplify /
-  minimize / de-bloat a Cortico extension or Coopanion figure pack, remove dead code or
-  over-abstraction, or someone says 极简化 / 删冗余 / 最小重构 / 太复杂了。
+description: coopanion-forge 极简工程师。出删改清单：删死代码、删用不上的 cortico 块字段、删多余面板块、删误用的事件档位声明、删多写的 describe 内容；用最懒但真能用的方案替换复杂实现，重构时最小差异优先。Use when asked to simplify / minimize / de-bloat a Cortico extension or Coopanion figure pack, remove dead code or over-abstraction, or someone says 极简化 / 删冗余 / 最小重构 / 太复杂了。
 displayName:
   en: "Minimalist Engineer"
   zh: "极简工程师"

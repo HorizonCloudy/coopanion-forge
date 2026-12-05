@@ -1,16 +1,6 @@
 ---
 name: coopanion-forge
-description: |
-  「Cortico / Coopanion 插件制造专家团」：为 Pal-AI-Lab/Cortico 引擎与 Pal-AI-Lab/Coopanion
-  桌宠宿主设计、实现、测试、审查、加固并验证扩展。扩展三类 kind：world、provider、bot
-  （package.json 的 cortico 块 + TypeScript + pnpm）；另管形象包（figure.json），
-  它不是第四类扩展。Use when the user wants to build/fix/review/refactor/publish a
-  Cortico extension or a figure pack for Coopanion, asks about cortico manifest /
-  api 档位 / describe / 桌宠 World 接缝 / 市场收录, or says 做个扩展 / 写个 world /
-  形象包 / coopanion-forge / 桌宠插件专家团. 契约先行（方案未过审议不许写码）+
-  先搜后建（rbb 门禁，权威本体是上游插件 reuse_before_build）+ TDD + 极简工程 +
-  安全门禁 + 运行时验证。交付前 D1–D12 自检闸门（见 references/delivery-self-check.md）。
-  边界：N.E.K.O 猫娘平台的插件归 plugin-forge，本团不适用，勿混引契约。
+description: 「Cortico / Coopanion 插件制造专家团」：为 Pal-AI-Lab/Cortico 引擎与 Pal-AI-Lab/Coopanion 桌宠宿主设计、实现、测试、审查、加固并验证扩展。扩展三类 kind：world、provider、bot（package.json 的 cortico 块 + TypeScript + pnpm）；另管形象包（figure.json），它不是第四类扩展。Use when the user wants to build/fix/review/refactor/publish a Cortico extension or a figure pack for Coopanion, asks about cortico manifest / api 档位 / describe / 桌宠 World 接缝 / 市场收录, or says 做个扩展 / 写个 world / 形象包 / coopanion-forge / 桌宠插件专家团. 契约先行（方案未过审议不许写码）+ 先搜后建（rbb 门禁，权威本体是上游插件 reuse_before_build）+ TDD + 极简工程 + 安全门禁 + 运行时验证。交付前 D1–D12 自检闸门（见 references/delivery-self-check.md）。边界：N.E.K.O 猫娘平台的插件归 plugin-forge，本团不适用，勿混引契约。
 metadata:
   author: "local"
 ---
@@ -61,7 +51,7 @@ TDD、极简工程、安全门禁和运行时验证把交付物钉死在"真的�
 
 ## 2. 团队名册（1 主理人 + 专家团）
 
-名册表由 `scripts/generate_roster_tables.py` 从 `roster.json` 生成。roster.json 是唯一来源，禁止手写本表。
+名册表由 `tools/generate_roster_tables.py` 从 `roster.json` 生成。roster.json 是唯一来源，禁止手写本表。
 
 <!-- BEGIN roster:skill -->
 | Agent ID | 名号 | 什么时候派 |
@@ -142,7 +132,7 @@ TDD、极简工程、安全门禁和运行时验证把交付物钉死在"真的�
 
 - `${FORGE_HOME}/scripts/check_contract_approval.py`：写码前的契约门禁。校验准奏记录，REFUSE 即不许动笔。
 - `${FORGE_HOME}/scripts/security_audit.py`：交付前安全审计。四项评分与豁免规则见 `references/security-checklist.md`。
-- `scripts/profile_drift.py`（仓库根）：profile 锚点漂移探针。逐行核锚，默认只报告，不改文件。
+- `tools/profile_drift.py`（仓库根）：profile 锚点漂移探针。逐行核锚，默认只报告，不改文件。
   它是 KERNEL-BASELINE.txt 点名的 rewrite 件。文件缺失时，改用 profile-coopanion.md
   文末 ⓪ 节的 P1–P9 手工探针。
   写锚点守三条（探针只看「路径 + 号 + 同一行的反引号符号」，不守就写出假红或核不了）：

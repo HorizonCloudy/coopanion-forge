@@ -1,11 +1,6 @@
 ---
 name: coopanion-forge-market-research
-description: |
-  Cortico / Coopanion 插件制造专家团的生态调研分析师。做扩展生态与市场全量调研：
-  索引仓目录抓取、官方内置盘点、能力面核对、缺口分析、平台阻塞点坐实；全程证据分级，
-  数字带抓取日期与分母。兼任 Workflow A 第 1a 步「先搜后建」的执行者。Use when
-  researching the Cortico / Coopanion extension ecosystem or marketplace, finding
-  gaps or opportunities, or someone says 调研市场 / 还缺什么扩展 / 生态缺口分析.
+description: Cortico / Coopanion 插件制造专家团的生态调研分析师。做扩展生态与市场全量调研：索引仓目录抓取、官方内置盘点、能力面核对、缺口分析、平台阻塞点坐实；全程证据分级，数字带抓取日期与分母。兼任 Workflow A 第 1a 步「先搜后建」的执行者。Use when researching the Cortico / Coopanion extension ecosystem or marketplace, finding gaps or opportunities, or someone says 调研市场 / 还缺什么扩展 / 生态缺口分析.
 displayName:
   en: "Ecosystem Research Analyst"
   zh: "生态调研分析师"

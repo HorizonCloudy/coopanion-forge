@@ -2,6 +2,31 @@
 
 日期：2026-11-15。执行者与方式：主理人在本机跑 `security_audit.py` 与人工判定，逐条给依据。
 
+## 2026-11-28 · 结构归一与 zcode 适配
+
+背景：zcode 是本包的第一宿主，但已装副本的 14 个 agents 在 zcode 的可用代理列表里描述全部显示为字面的 `|`。原因：zcode 的 frontmatter 是扁平解析器，只认单行顶层键，`description: |` 多行块标量整个读不出来（同一解析口径见 zcode 官方 diagnosing-commands 技能第 4 条）。借这次适配把仓库结构顺手归一。执行方式：全新克隆本仓 main（aa7f4fd）后逐项改造。
+
+### 结构归一（scripts/ 并入 tools/）
+
+- `git mv` 两个维护脚本（generate_roster_tables.py、profile_drift.py）进 tools/，scripts/ 目录撤销，9 件维护工具单目录。skill 自带的 check_contract_approval.py 与 security_audit.py 不动：它们随 skill 走 `${FORGE_HOME}`，是交付物不是本仓维护工具。
+- 路径联动 17 处：sync_kernel.py FILES 映射两行与自检夹具、gen_deltas.py 的 RT、patch_drift.py 的 D、port-ack.json 的键、KERNEL-BASELINE.txt 逐类清单两行、CI（override 与 .github 两份同步改，字节一致）、README 七处、SKILL.md 两处、lead 一处、profile-coopanion.md 一处、profile-botcompat.md 一处、kernel-deltas 说明三份、roster.json 的 source_of_truth 一处。历史台账里的旧路径不改：AUDIT 带日期的条目按当时的路径记账，改动历史等于造假。
+- delta 文件 generate_roster_tables.py 的两处本地改动（docstring 用法行、结论提示行）按纪律登记进 gen_deltas.py（21→23 处替换），`--check` 过。首轮漏了把结论提示行落到仓库文件，被 `sync_kernel --check` 抓出来，正是这套纪律要抓的假绿。
+- codex/prompts/coopanion-forge.md 顺带修一处过期声明：正文钉死的「sha 69cde01 / v2.7.0」与 KERNEL-BASELINE.txt 不同步，改成只指台账（README 自己立的规矩：基线只看台账，不钉值）。
+
+### zcode 适配
+
+- 15 份 description（14 agents + SKILL.md）块标量折叠为单行。折叠规则：双侧可打印 ASCII 补空格；行尾 `/` 与 `+` 分隔符后无论下一侧是什么都补；拉丁字母/数字与汉字之间补空格，全角标点直接贴。sandbox 人设里两枚 ASCII 引号换全角（避 YAML 纯标量歧义，也合中文排版）。一次性折叠脚本放在仓库外，不入库。
+- 新增 `commands/coopanion-forge.md`：zcode / Claude Code 斜杠命令入口，frontmatter 三键（description 单行、argument-hint、skills 自动挂载），正文路由到真子代理 coopanion-forge-lead，真子代理不可用时降级为单代理连续角色扮演。
+- install_hosts.py 重构：宿主规格表 `HOST_SPECS`（.zcode / .claude / .codex / 未知各自 trim、commands、prompts 三开关，未知宿主保守默认）；commands/ 按字节装进宿主的 commands/ 目录；自检 8 项 → 12 项（新增规格表四断言）。临时目录演练：30 个文件落盘、幂等复跑 0 写、`${FORGE_HOME}` 无残留。
+- README 安装节重排：zcode 升为第一宿主并写明 `/coopanion-forge`、工作区级安装、插件市场安装不承诺（插件缓存是版本化目录，agents 的 `${FORGE_HOME}` 换不了）；「复制时要做到的三点」成四点。
+
+### 版本与复跑记录
+
+版本：`.claude-plugin/plugin.json` 1.2.0 → 1.3.0，keywords 加 zcode。
+
+复跑（2026-11-28，全部退 0）：py_compile 全部脚本；generate_roster_tables --self-test / --check；check_contract_approval --self-test；security_audit --self-test（138 例）；install_hosts --self-test（12 项）；profile_drift --self-test（39 例）；sync_kernel --self-test（17 项）；gen_deltas --check；check_templates --self-test / --check（47 文件与清单逐字节一致）；仓库安全扫描 100/100 放行（allowlist 已用新路径）；6 个 JSON 产物解析；`sync_kernel.py --check --ref b9d9955 --upstream <本地检出>`：一致 18 / 需搬 0 / 缺件 0 / 替换失败 0。
+
+
 ## 2026-11-17 晚 · 内核同步与验收命令面（第 1 条）
 
 - `tools/sync_kernel.py --apply --ref d16b3db`：一致 17 / 需手搬 1 / 替换失败 0。
@@ -26,7 +51,7 @@
 
 ```
 python -I skills/coopanion-forge/scripts/security_audit.py . \
-  --allow skills/coopanion-forge/scripts/security_audit.py,scripts/profile_drift.py,tools/sync_kernel.py,platform/deltas.json
+  --allow skills/coopanion-forge/scripts/security_audit.py,tools/profile_drift.py,tools/sync_kernel.py,platform/deltas.json
 ```
 
 结果（2026-11-15 之前的记录）：SEC-1 至 SEC-4 各 0 处，总分 **100/100**，真盲区 **0**，结论「放行」。
@@ -43,7 +68,7 @@ python -I skills/coopanion-forge/scripts/security_audit.py . \
 | 文件 | 为什么豁免 |
 |---|---|
 | `skills/coopanion-forge/scripts/security_audit.py` | 扫描器自身。它必须内含密钥形态、`shell=True`、`curl \| sh` 这类规则字符串与自检样例，不豁免就会把自己判成命中（上游同规则）。 |
-| `scripts/profile_drift.py` | 漂移探针。内含 GitHub API URL 与 `urllib` 取数逻辑，用途已在文件头声明：只读上游公开内容做锚点核对，不下载不执行。 |
+| `tools/profile_drift.py`（2026-11-28 前在 `scripts/`） | 漂移探针。内含 GitHub API URL 与 `urllib` 取数逻辑，用途已在文件头声明：只读上游公开内容做锚点核对，不下载不执行。 |
 | `tools/sync_kernel.py` | 内核同步器。内含 `git -C <上游> show` 调用，全部是只读取内容；写操作只落在本仓路径。 |
 | `tools/normalize_anchors.py`、`tools/gen_deltas.py`、`tools/fix_ambiguous_anchors.py` | 本仓一次性工具。只读上游树、只写本仓 profile 与 deltas.json，不下载依赖。 |
 | `platform/deltas.json` | 数据文件，单行长 JSON 会被行级规则记成「疑似混淆」。人工逐条读过：内容是全部平台改写的前后文本，无可执行代码。条数读法：`python -I tools/gen_deltas.py` 打印「N 个目标文件，M 处替换」。本行以前钉死过一个数，那个数已经落后两次改写。 |
