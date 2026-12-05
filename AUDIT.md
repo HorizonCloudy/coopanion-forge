@@ -2,6 +2,74 @@
 
 日期：2026-11-15。执行者与方式：主理人在本机跑 `security_audit.py` 与人工判定，逐条给依据。
 
+## 2026-12-05 · 底座刷新：内核跟到 `4bdf1ce`、平台锚点重核、宪法增补压测四则
+
+背景：仓主要求更新专家团的底座，并加入四条压测原则（第一性原理 / 先质疑问题本身 / 推演二阶影响 / 反方压力测试）。本团有两层底座：方法内核（上游 HorizonCloudy/plugin-forge）与平台契约（`profile-coopanion.md` 对 Cortico / Coopanion 的行号锚点）。两层都刷了，四条原则写进宪法并下达到 14 个人设。工作区里 2026-11-28 那批改动当时仍是已暂存未提交的状态；本轮工作期间只动工作区，没有 `git add`，也没有提交，仓主随后指令提交，方式见终检补记。本轮写的一次性脚本二十来个（补丁与核对两类），都放在仓外（系统临时目录 `coo-scripts-20261204`），不入库；它们做的事全部记在下面。时间线按本地时间（+08:00）：本轮的全部产物都落在 2026-12-05 上午，按文件时间戳最早一件是 07:45（拉上游做内核同步），07:48 内核件落盘，07:49–07:59 上游读数与锚点严核，08:07–08:15 profile、人设等 30 余件落盘，08:16 首轮 19 项门禁跑完，08:17 装机，08:25 本条目写入，08:30 起是第四、五节与终检补记。各文件里的日期标注一度写成「2026-12-04」：当时取的是本机 shell 的时钟，而它是 UTC，比本地慢 8 小时；提交前已把本轮的日期标注全部改回本地日期，只保留带 `T…Z` 的上游时间戳与「Coopanion v0.2.28 发布于 2026-12-04」这类外部事实（后者按本地时间也是同一天）。临时目录名里的 `20261204` 是建目录时取的名字，没有改。
+
+### 一、内核同步 b9d9955 → 4bdf1ce（上游 10 个提交）
+
+- `tools/sync_kernel.py --apply --ref 4bdf1ce`：一致 14 / 需搬或需重放 4 / 缺件 0 / 替换失败 0。其中三件是上游动了、带 delta 的件，搬上游新文再重放本仓改写：`NOTICE` 与 `references/workflows.md`（rbb 钉版 v0.3.20 / 8388e27 → v0.3.22 / a375629）、`scripts/security_audit.py`（上游 8871607，工单 A791 第 1 条：审外部仓时被审仓自己写的行尾豁免声明不算数，新增审核方 `--declared-list`）。第四件是 `constitution.md` 的重放，见第三节。上游 `.github/workflows/sync-check.yml` 那 8 行只动了 pytest 回归集那一步（改名、加注释、`pytest -q`）；本仓这份是 override 件，仓里也没有 `tests/`，不搬。
+- `_is_self_repo()` 里写死的 `skills/plugin-forge` 由同步的名字替换改成 `skills/coopanion-forge`，本仓自扫仍认得出自己：`--json` 实跑 `inline_declarations_honored` 为 true。自检 138 → 142 例，多出的 4 例是上游为 A791 第 1 条加进自检的断言：外部仓自带的行尾声明不豁免 SEC-2、不进豁免账、审核方清单命中才生效、清单里的哈希对不上不放行。台账在 `platform/kernel-deltas/security_audit.py`。
+- 移植件 `tools/profile_drift.py`：`git diff b9d9955..4bdf1ce -- scripts/profile_drift.py` 为空，`cmp` 复核逐字节相同，无可并项；`--port-done` 把 ack 从 b9d9955 跟到 4bdf1ce。处置记录在 `platform/kernel-deltas/profile-drift-port.md`。
+- rbb 钉版：平台件里引用钉版的三处（SKILL.md 铁律 3、README 致谢、Codex 提示词 1a 步）同步改到 v0.3.22。2026-12-05 经 API 核对：v0.3.22 是附注 tag（对象 `0247a914`），解引用到 `a375629a9a8b96af18809107aa7202c68c1f104d`（2026-11-17T01:19:05Z），该提交的 plugin.toml 写 version = "0.3.22"。rbb 仓同日已出到 v0.3.23（`32cdf400e`，比钉版多一个提交：同步上游第 6 条底层检查），内核未跟，本仓不先行。
+- 上游 4bdf1ce 自己的 CI 是红的，钉它之前查过：它的 check 作业 20 步，前 18 步全绿（语法、名册自检与一致性、契约门禁自检、安全审计自检、漂移探针自检、pytest 回归集、真实扫描、审计三旗标阻塞档、文档面密钥门禁等），第 19 步「profile 锚点漂移探针（阻塞）」失败，红在它自己的 `profile-neko.md`：145 条锚点里 60 条漂移、取不到 0，漂的路径是 `plugin/core/context.py`、`plugin/config/schema.py`、`plugin/sdk/plugin/decorators.py` 等。第 20 步因此没跑。上一个提交 0296dfc 同一步同样红。那份文件不在本仓的同步清单里；本仓自己的探针结果是 124 / 124，见第二节。
+- 顺带修一处过期声明：Codex 提示词「读上游内容钉 sha」那句还写着 `69cde01`，改成取 KERNEL-BASELINE.txt 的 `full`。
+
+### 二、平台锚点重核（Cortico main `ff80a1be1` / v0.2.21，Coopanion main `8d3b478fc` / v0.2.28）
+
+- 起因：`profile_drift.py --strict` 退 1，124 条里漂移 11。上游自 11-17 以来 Cortico 从 9569f55 / v0.2.16 走到 ff80a1be / v0.2.21，Coopanion 从 338854e79 / v0.2.21 走到 8d3b478fc / v0.2.28。契约档位没动，仍是 6/6/7。
+- 探针报绿的不能全信。另写仓外脚本按「每个行号单独核」过一遍（该行或其下一行上必须有本行的符号，否则必须落在符号定义体内），又查出 25 行探针没报的移位。连同探针报的 11 行，共 36 行改到新位，每一条都读了上游源码确认句意未变。
+- 逐条移位清单（锚点改前 → 改后；同一行上的多个锚并列，没列的行号经核未动）：
+  - Cortico：`src/core/loop.ts` 1420→1450、2186→2301、1442→1472、2167→2282、2171→2286、198→200；`src/core/markers.ts` 31→35；`src/core/core.ts` 525→527、560→562、141→142；`src/core/usage-log.ts` 106→117；`src/bot.ts` 1050→1054；`src/core/util.ts` 325→340；`src/core/types.ts` 687→713、845→871；`src/web/server.ts` 1678→1679、2067→2065、1827→1825、1487→1488、1494→1494-1495、1492→1493、1653→1654（两处）、1973→1971（两处）、1714→1711、2277→2275、1597→1598、1816→1814。
+  - Coopanion：`cortico-provider-coo/src/gemini/wire.ts` 153-155→147-150；desktop-pet `web/body-host.js` 23→25（两处）；`src/packs.ts` 297→325、391→423、394→426；`src/i18n/zh.ts` 118→131、269→289、270→290；`web/figure-frame.js` 92-97→94-102、97→103、58→64；`src/model-text.ts` 67→75、211→228、68→76、212→229、325→347；`src/world.ts` 652→715、646→709、643→706、647→710、554→617、644→707、514→577、546→609、664→727；`src/config.ts` 202→214、204→216、301→342、372→423、373→424、369→418、310→351。
+- 三处内容随上游变了，就地改写：10.6 `packs` 错误码消息键 41 → 43（新增 `partsNotArray`、`badPart`，都是硬拒；旧值留在句内并标 sha）；3.7 的 `INLINE_MAX_CHARS` 被上游提交 `64e19874c`（#761，2026-11-19）删除，该句作废并写明；10.9 `PET_ACTIONS` 九 → 十二。
+- 探针的三个盲区（都是实测，记在 `profile-drift-port.md` 与 `cortico-notes.md` 第 6 节）：任一符号落在任一记录行即算对得上，泛用词会放行；没有可识别前缀的路径，它的行号被算到前一个路径头上；落在函数体内也算对得上。探针本体没动，要不要收紧判据留给仓主拍板。
+- ⓪ 门禁复跑（本机宿主 0.2.28，已是当前最新 release）：P1 档位 6/6/7，内置副本 manifest.ts 的 blob 仍是 `7ab5a6f0…`，与上游 main 同版；P2 19 / 157；P3 498 / 516，rollback 计数仍是 1（GitHub 代码搜索不分大小写，会多报 minecraft 的 `FightRollback`，命令本身区分大小写）；P4 200；P5 全 2；P6 过渡层在位。P7、P8 的新值登在 `cortico-notes.md` 第 6 节。
+- 本轮没有重核的，照实记：第 7 节端口与内置裁剪清单、P9 的索引仓分母、各条「全仓搜」类结论的搜法本身（MODULE_LAMP_MAX 那条只核了该行的位置与取值）。
+- 改后 `profile_drift.py --strict`：124 条对得上 124、漂移 0、核不了 0、取不到 0。
+
+### 三、宪法增补「压测四则」
+
+- 条文写在 `tools/gen_deltas.py` 的 `STRESS_TEST_SECTION`，经 `platform/deltas.json`（constitution 键 1 → 2 条）由 `--apply` 重放进宪法，落在「增强六条」之后、「证据分级表」之前。与上游原文的 diff 只有两块：来源行、插入的新节；11 条纪律一字未动。台账 `platform/kernel-deltas/constitution.md` 重写。
+- 对四条原则做了三处落地取舍，理由记在这里：
+  1. 写成「一轮有产出的动作」并按任务规模取用（小改动每则一行，中等与全量四则做全）。不这样写，它与第 2 条「想一次就做」、第 3 条「删冗余」直接打架，成员会在两条相反的指令里各取所需。
+  2. 「先质疑问题本身」不做成反问：指出更值得解决的问题后带默认路径继续推进，用户听完仍要原方案就做原方案。做成反问就跟第 7 条「占位符驱动询问」冲突。
+  3. 「反方压力测试」只做一轮，被推翻就改、改完再送审，仍受「连续 2 次封驳升级用户裁决」约束；提不出一条具体反对意见不算做过。不做这个限制，它会在契约门禁前变成自辩循环。
+- 下达面：lead（路由表两行、宪法要点、严禁行为、回奏结论）、13 个成员人设各加一节「压测四则」写本职对应的那一则、SKILL.md §3.1 与 §4 / §5、斜杠命令铁律、Codex 提示词宪法段、README 机制与内核来源。`workflows.md`、`task-size-routing.md`、`delivery-self-check.md` 没有加改写：分工已经写进宪法与各人设，后两件是上游 verbatim 件，动它们要新增 delta，收益不抵维护成本。
+- 同步器修一处缺陷：`apply_deltas()` 在锚点不含换行时第一试就命中，用 `\n` 写的多行替换串会原样落进 CRLF 正文，整件混出两种行尾（本轮实测：上游那份 blob 是 CRLF，落盘件成了 61 行 CRLF 加 25 行 LF）。现在替换串的行尾跟着正文走，`--self-test` 加 3 例钉住（17 → 20 项）。
+
+### 四、模板跟到 ff80a1be（2026-12-05）
+
+- 首轮终检时看到 `check_templates --check` 的输出仍写「上游 9569f55，框架 0.2.16」：前两节把平台 profile 刷到了 ff80a1be / v0.2.21，三份扩展骨架却留在上一档。GitHub compare（`9569f5520…ff80a1be`，ahead 60，改动 101 个文件）里 `templates/` 前缀的只有三份 `package.json`，各改一行：devDependencies 的 `cortico` 由 `^0.2.16` 到 `^0.2.21`，出自上游的发版提交。
+- 按本仓自己的规矩先过契约审议（`templates/TEAM.md`：`--apply` 之前必须审议，模板换版本等于动 API 档位与入口形状）。送审证据：仓外稀疏检出 Cortico v0.2.21（HEAD `ff80a1be12f7…`，`templates/extension` 树 `cad48881…`，与 contents API 读到的一致），与本仓 `templates/` 逐文件比 LF 归一后的 sha256：47 件里 44 件逐字相同，3 件各差那一行；三份 `package.json` 除 `devDependencies` 外没有顶层键不同，`cortico.api` 仍是 world 6 / provider 6 / bot 7，`main` 与 `describe` 未动。
+- 审议结论：准奏（契约审议师子代理，2026-12-05；前两次运行因模型端繁忙中断、没出裁决，第三次把任务收窄后才出）。它独立复核了送审证据，三条都成立；另补查到上游 ff80a1be 自己的 CI「extension templates」一步对三份模板装 0.2.21 后跑 typecheck 与 vitest 全绿（这是它回奏里的事实，主理人没有复核）；W15 问的是加锁文件还是精确钉版，本次照抄上游的 `^`、不碰模板内容，两者不冲突。附条件已全部照办：profile 第 209、218 两条模板事实的锚从 `@9569f55` 改到 `@ff80a1be`（这两处是主理人原先漏的，由它指出）；跟版后核三份 `package.json` 的 blob 哈希，实得 `5753d27dfd`、`7781e6df66`、`eda4efa2b4`，与上游树逐个相同；`PROVENANCE.json` 的 `source_path`、`license`、`rule` 三行措辞跟着变，是工具里写死的字串与旧清单不同所致（旧清单的 `rule` 还写着「本团口径只写在 templates/README.md」，现在指向 `TEAM.md`；`source_path` 补上了 `README.md`），属正常。契约示例值那一条它提醒必须改账本源头而不是手改 `deltas.json`，做法一致；措辞按它的建议保留原句式、把来历补在句后。它标 [未核验] 的那一项——在 0.2.21 检出里真跑 describe 与 check——由主理人在仓外补做，结果见终检补记。它另有一条没核：上游这 60 个提交里有一笔标 `!` 的 `feat(core)`（onTurnEnded）随后被 revert 撤净，净变化按提交信息为零、它没有 diff；本仓 profile 的 124 条锚是对 ff80a1be 的源码逐条重核过的，不受这段历史影响。它的证据文件在系统临时目录 `coo-contract-review-20261205`，不入库。
+- 执行：`python -I tools/check_templates.py --apply --cortico <仓外检出>`，再 `--check`。结果与引用同步的范围见下面「终检补记」。
+- 没做、留给仓主的：W15（模板钉版方式）不在本轮范围，本次只是逐字跟到上游当前档；`THIRD_PARTY_NOTICES.md` 仓里还没有（TEAM.md 写明由仓主补一行），补的时候写 ff80a1be / v0.2.21。
+
+### 五、同批的两处一致性补丁（2026-12-05）
+
+- profile 8.4「官方源」两个仓的快照语句还是 2026-11-16 的值（Cortico 0.2.16 / `9569f5520`，Coopanion v0.2.21 / `338854e79`），第二节刷 profile 时漏了这一节：改成当前快照并保留上一档。同节「docs 共 15 页」在 `ff80a1be` 上用 `git ls-tree` 复算仍是 15，页名没变。
+- 契约准奏记录的 `platform` 示例值三处写的是 `cortico@0.2.16`（schema 描述、example、脚本自检夹具）。这个字段脚本只校验非空，但 example 是成员照抄的模板，照抄就会把准奏记录引到旧档 profile。三处改到 `cortico@0.2.21`，schema 描述在原句后补明「@ 后面是审议所依据的 profile 快照对应的框架版本」。schema 与脚本走 `tools/gen_deltas.py` 的既有 delta（只改替换值，锚点不变），重生成 `platform/deltas.json`，由 `sync_kernel.py --apply` 重放并落 example；台账 `platform/kernel-deltas/contract-approval.md` 同步。
+
+### 版本与复跑记录
+
+版本：`.claude-plugin/plugin.json` 1.3.0 → 1.4.0。
+
+首轮复跑（2026-12-05 08:16 本地时间，按 CI 口径 19 项全部退 0）：py_compile 8 个脚本；generate_roster_tables --self-test / --check（14 人）；check_contract_approval --self-test；security_audit --self-test（142 例）；install_hosts --self-test（12 项）；profile_drift --self-test（39 例）；sync_kernel --self-test（20 项）；check_templates --self-test / --check（47 文件与清单逐字节一致）；gen_deltas --check（8 个目标文件，24 处替换）；仓库安全扫描 100/100，`--fail-unclear` 与 `--strict-placeholder` 各退 0；文档面 SEC-2 = 0（`inline_declarations_honored` 为 true）；15 个 JSON 产物可解析；`profile_drift.py --strict` 124 / 124；`sync_kernel.py --check --ref 4bdf1ce --upstream <本地检出>`：一致 18 / 需搬 0 / 缺件 0 / 替换失败 0。
+
+装机面：`install_hosts.py --hosts '~/.zcode'` 预演 21 个 → `--apply` 写 21 个（agent 14、command 1、skill 6），安装器备份 21 个到系统临时目录 `coo-install-backup-20261204`；复跑预演写 0。已装副本核对：skill 与 command 和仓库逐字节相同（7 件）；14 个人设和安装器的落盘形态逐字节相同，`${FORGE_HOME}` 无残留，frontmatter 和装机前备份逐字节相同（description 仍是单行）。只装了 zcode 一个宿主，`.claude` 与 `.codex` 没装。
+
+终检补记（2026-12-05，第四、五节落盘后）：
+
+- 装机：第四、五节落盘后 `install_hosts.py --hosts '~/.zcode' --apply --backup <系统临时目录 coo-install-backup-20261205-round2>` 写 5 个（都是 skill 件：contract-approval 的 schema 与 example、cortico-notes、profile、check_contract_approval 脚本）；提交前改正日期后又写 4 个（SKILL.md、constitution、cortico-notes、profile，备份在同目录的 `coo-install-backup-20261205-round3`）；两次复跑预演都是写 0。已装的 skill 件与斜杠命令和仓库逐字相同（行尾归一后比）。仍只装了 zcode 一个宿主。
+- 门禁（CI 口径 19 项全部退 0）：与首轮相比输出变了的只有 `check_templates --check`（47 个文件，上游 ff80a1b，框架 0.2.21）；`gen_deltas --check` 仍是 8 个目标文件、24 处替换，`sync_kernel --check` 仍是一致 18 / 0 / 0 / 0，探针 124 / 124，契约门禁自检 PASS，其余各项数字与首轮相同。
+- 行尾：本轮改动的 47 个文件里纯 CRLF 35、纯 LF 12（含无扩展名的 `NOTICE`）、混用 0。
+- 提交方式：仓主指令提交后分两笔。前一笔是 11-28 那批 37 个暂存件原样提交，提交前把那棵树导出仓外复跑：18 项里 17 项退 0，`profile_drift.py --strict` 报 11 条漂移，是上游在 11-28 之后又前移所致，由本轮修掉。后一笔是本轮。两笔都在从 `main` 新开的分支 `chore/zcode-adapt-and-base-refresh` 上，没有推送。
+- 模板跟版的执行：`check_templates.py --apply --cortico <仓外检出>` 取 47 个文件，`--check` OK；`git status -- templates/` 只有 3 份 `package.json` 与 `PROVENANCE.json` 四个改动。引用同步的范围：profile 2.5 节那条（钉值、实读锚的 sha、npm 读数与日期，旧值留在句内）、2.7 与第 3 节两条模板事实的锚、修订新增 12-05 一条；`cortico-notes.md` 第 6 节加「模板快照」一行；CI 那条注释「模板钉 ^0.2.16」改到 ^0.2.21（只改 override，部署件由 `sync_kernel.py --apply` 落盘，两份仍逐字节相同）。`templates/README.md` 是上游件，随 `--apply` 重取、内容没变；`TEAM.md` 不带快照号，没动。
+- 模板的运行时侧实测（本机 19 项门禁不含这一层；都在仓外的仓库副本与仓外上游检出里做）：三份模板各自 `pnpm install` 退 0（解析到 cortico 0.2.21）、`tsc --noEmit` 退 0、包内测试 3 / 2 / 3 例通过；在 Cortico v0.2.21 检出里（`--frozen-lockfile` 装依赖）把三份模板拷到仓外跑 `describe:extension` 与 `check:extension`，三份都通过，0.2.21 重新生成的 `describe.json` 与已提交的逐字相同。有一项没核到：标签词表检查在本机被跳过（Node 访问 raw.githubusercontent.com 证书校验失败，属本机环境，警告不拦）。
+- 这一轮是先在仓外的仓库副本上把整条流程彩排了一遍才动真仓，踩到两个坑，都在副本里验证了处理办法：一，`check_templates.py --apply` 逐字节拷上游检出，上游仓的 `.gitattributes` 规定 LF，而本仓工作区按 autocrlf 是 CRLF；不处理的话 47 件在工作区变成 LF，git 见文件大小与索引记录的不同就直接报已修改、不再比内容（哈希其实相同）。`--apply` 之后把 `templates/` 下 49 个文本文件的行尾还原成签出形态，`git status` 就只剩真实改动。二，模板钉的 pnpm 11.28.6 带「最短发布期」策略，cortico 0.2.21 发布未满期时 `pnpm install` 会自动往该目录的 `pnpm-workspace.yaml` 写一条 `minimumReleaseAgeExclude`；在仓内的 `templates/<kind>/` 里直接装依赖会让 `check_templates --check` 报漂移（CI 里模板检查排在装依赖之前、runner 用完即弃，不受影响）。仓库副本、上游检出与本轮脚本都放在系统临时目录，不入库。
+
+
 ## 2026-11-28 · 结构归一与 zcode 适配
 
 背景：zcode 是本包的第一宿主，但已装副本的 14 个 agents 在 zcode 的可用代理列表里描述全部显示为字面的 `|`。原因：zcode 的 frontmatter 是扁平解析器，只认单行顶层键，`description: |` 多行块标量整个读不出来（同一解析口径见 zcode 官方 diagnosing-commands 技能第 4 条）。借这次适配把仓库结构顺手归一。执行方式：全新克隆本仓 main（aa7f4fd）后逐项改造。

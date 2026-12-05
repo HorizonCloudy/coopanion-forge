@@ -115,7 +115,7 @@ jobs:
         #   1 只查各模板 tsconfig include 里的文件。vitest.config.ts 在 include 之外，
         #     41 号实测往里注类型错，tsc 退 0。
         #   2 describe.json 与 package.json 的 cortico.api 是否对齐不归本步，那是 check:extension 的活。
-        #   3 装的是哪个 cortico 版本打印进 summary：模板钉 ^0.2.16，^ 会吃掉未来的 0.2.x。
+        #   3 装的是哪个 cortico 版本打印进 summary：模板钉 ^0.2.21（2026-12-05 跟到 ff80a1be），^ 会吃掉未来的 0.2.x。
         if: steps.tpl-install.outcome == 'success'
         timeout-minutes: 10
         run: |

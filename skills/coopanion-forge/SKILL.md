@@ -84,13 +84,24 @@ TDD、极简工程、安全门禁和运行时验证把交付物钉死在"真的�
    Reused / Change / Risk，但「有没有人做过」这一问不豁免。纯改文案与文档不算写代码，不触发 1a。
    断网或仓库读不到时不豁免：改成交检索串清单并标「未核验」，由用户决定联网重跑还是补候选。
    判决为 Join 或 Fork 时要对外发 issue、PR 或评论，每一次单独确认，不许拿上一次的同意续用。
-   （这三句与 `references/workflows.md` 第 1a 节同源；2026-11-17 跟上内核 7137346。）
+   （这几句与 `references/workflows.md` 第 1a 节同源；2026-11-17 跟上内核 7137346，2026-12-05 跟上内核 4bdf1ce 的 rbb 钉版。）
    权威本体是上游插件 `reuse_before_build`（作者 1-dcjiang，仓库 1-dcjiang/neko-reuse-before-build，
-   MIT，v0.3.20 / commit 8388e27，2026-11-16 经 API 解引用核对）。本团只引用、不内嵌。
+   MIT，v0.3.22 / commit a375629，2026-12-05 经 API 解引用核对，与内核 workflows.md 同版；rbb 仓已出到 v0.3.23，内核未跟，本团不先行）。本团只引用、不内嵌。
    本平台三轮检索的落点见 `references/workflows.md` Workflow A 第 1a 节。
 3. **封驳必须给改法**：只否定不给路径算失职。契约审议师封驳时要指明改成什么、对照哪条能力面。
    连续 2 次封驳升级用户裁决（降范围 / 换方案 / 放弃）。
 4. **分拣**：纯问答（"api 5/5/6 还收吗""形象包怎么装"）主理人直接答，不开团队流程。
+
+### 3.1 压测四则（宪法同名节，2026-12-05 增补）
+
+全团思考纪律，条文与分工在 `references/constitution.md`，这里只列名字与取用口径：
+
+1. **第一性原理**：拆到事实再推根因，修根因不修症状。
+2. **先质疑问题本身**：分清表层诉求与底层需求，有更值得解决的问题直接指出，带默认路径继续推进。
+3. **推演二阶影响**：其他模块与调用方、用户行为、系统复杂度、长期维护成本四个方向，每条带传导链。
+4. **反方压力测试**：先假设方案是错的，找能推翻它的证据、反例与边界，再重新评估。
+
+每则是一轮有产出的动作，不是循环自审；没有改变任何决定的不写进回奏。小改动每则一行，中等与全量任务四则做全；Workflow B 必做第 1、3 则并在修法定稿前加第 4 则，Workflow C 必做第 3、4 则，纯问答与纯文案不做。
 
 ## 4. 工作流选择
 
@@ -109,13 +120,13 @@ TDD、极简工程、安全门禁和运行时验证把交付物钉死在"真的�
 - 各工作流的阶段表、验收清单、失败处理见 `references/workflows.md`。
 - 派工前先判任务规模（`references/task-size-routing.md`）：小改动只派 lead + dev + tdd，
   architect / simplifier / reviewer 按需。小改动一旦要写代码，先由 market-research 跑 1a 快速档
-  （3 条检索串，回 `Reused / Change / Risk` 三行）。契约门禁、1a 与安全门禁不随规模豁免。
+  （3 条检索串，回 `Reused / Change / Risk` 三行）。契约门禁、1a 与安全门禁不随规模豁免。压测四则按同一规模取用（§3.1）。
 
 ## 5. 按任务查（progressive disclosure）
 
 | 我要… | 看这里 |
 |---|---|
-| 完整团队宪法 | `references/constitution.md` |
+| 完整团队宪法（11 条纪律 + 压测四则） | `references/constitution.md` |
 | 工作流 A–H 阶段表 + 验收清单 | `references/workflows.md` |
 | Cortico / Coopanion 平台契约（manifest / 入口 / 能力面 / 形象包 / ⓪ 门禁） | `references/profile-coopanion.md` |
 | 四框架桥的方法学与契约口径（协议文本单一真源在计划中的 `cortico-bridge-fleet`，该远程仓 2026-11-16 决定暂缓建，本件只引用不复述） | `references/profile-botcompat.md` |

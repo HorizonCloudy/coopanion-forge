@@ -138,11 +138,17 @@ def freshness(resolved, remote):
 
 
 def apply_deltas(text, pairs):
-    """返回 (新文本, 失败列表)。CRLF 文件把 \\n 换成 \\r\\n 再试一次。"""
+    """返回 (新文本, 失败列表)。CRLF 文件把 \\n 换成 \\r\\n 再试一次。
+
+    替换串的行尾跟着正文走。锚点不含换行时（如一个标题），它在 CRLF 正文里第一试就命中，
+    用 \\n 写的多行替换串会原样落进去，整件混出两种行尾（2026-12-05 宪法增补实测：61 行 CRLF 加 25 行 LF）。
+    """
     fails = []
     for d in pairs:
         find, repl = d["find"], d["replace"]
         if find in text:
+            if "\r\n" in text and "\r\n" not in repl:
+                repl = repl.replace("\n", "\r\n")
             text = text.replace(find, repl, 1)
             continue
         f2, r2 = find.replace("\n", "\r\n"), repl.replace("\n", "\r\n")
@@ -243,6 +249,14 @@ def _self_test():
     ck("拿不到远端 HEAD 被当成已核实", freshness(sha_new, None) != "unknown")
     ck("拿不到远端 HEAD 被判成漂移（离线不该退 1）",
        freshness(sha_new, "") != "unknown")
+    # 替换串行尾跟着正文走：锚点不含换行时两份正文都第一试命中，以前只有 CRLF 那支会混行尾。
+    multi = [{"find": "## T", "replace": "x\ny\n\n## T", "note": "多行增补"}]
+    m_crlf, f_crlf = apply_deltas("a\r\n## T\r\n", multi)
+    ck("CRLF 正文里落进了 LF 行（混行尾）", f_crlf or "\n" in m_crlf.replace("\r\n", ""))
+    m_lf, f_lf = apply_deltas("a\n## T\n", multi)
+    ck("LF 正文被改成 CRLF", f_lf or "\r" in m_lf)
+    ck("替换串行尾归一后把别的锚点吃了",
+       apply_deltas(m_crlf, [{"find": "a\r\n", "replace": "b\r\n", "note": "旧锚"}])[1] != [])
     print("SYNC_KERNEL SELF-TEST: %s（%d 项，实算）" % ("PASS" if not bad else "FAIL", len(ran)))
     for b in bad:
         print("  FAIL: " + b)

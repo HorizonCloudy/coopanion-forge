@@ -18,3 +18,5 @@
 
 同步方法：搬上游后由 `tools/sync_kernel.py --apply` 重放上面 6 条，然后必须跑 `python -I skills/coopanion-forge/scripts/security_audit.py --self-test`，
 PASS 才算合完。本仓重放后的自检例数以实跑输出为准，台账与文档都不钉死数字（上游这一轮也把自己文档里的钉死例数清掉了；本件例数与上游不等是 delta 换平台用例的结果，不是安装过期）。上游 SEC 规则若变动，以「装载器口径」为准逐条重判。
+
+2026-12-05 那一轮（内核 4bdf1ce）：上游 8871607（工单 A791 第 1 条）改了豁免信道——审**外部仓**时，被审仓自己写的行尾声明一律不算豁免，只能用审核方持有的 `--declared-list` 清单（仓外 JSON，每条按行正文 SHA-256 绑定）。对本仓的影响一条：`_is_self_repo()` 里写死的 `skills/plugin-forge` 由同步时的名字替换改成 `skills/coopanion-forge`，本仓自扫仍认得出自己（改后实跑 `--json`，`inline_declarations_honored` 为 true）。6 条平台改写的锚点在上游新文本里全部命中，重放后自检 PASS，本仓没有新增改写。

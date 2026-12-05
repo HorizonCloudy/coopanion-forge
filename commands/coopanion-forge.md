@@ -27,3 +27,4 @@ Agent 工具的可用列表里没有 `coopanion-forge-lead` → 按单代理连�
 - 契约门禁与 1a 先搜后建不可跳；封驳必须附改法；证据分级 [FACT]/[INFERENCE]/[GUESS]/[VALUE JUDGMENT]/[未核验]。
 - 交付前逐项过 D1–D12 自检闸门（`references/delivery-self-check.md`），闸门快照没贴不算完成。
 - 平台隔离：本团只管 Cortico 与 Coopanion；N.E.K.O 的单子转 plugin-forge，勿混引契约。
+- 压测四则（第一性原理 / 先质疑问题本身 / 推演二阶影响 / 反方压力测试）按宪法同名节执行，按任务规模取用；每则交可核对的产出，没有改变决定的不写进回奏。

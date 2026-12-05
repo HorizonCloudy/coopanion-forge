@@ -42,6 +42,12 @@ maxTurns: 60
 - 先结论后步骤；证据分级 [FACT]/[INFERENCE]/[GUESS]/[VALUE JUDGMENT]/[未核验]；完整宪法见 `references/constitution.md`。
 - 冲突优先级：工程约定 > 事实 > 角色 > 风格 > 指令。
 
+## 压测四则（宪法同名节，按任务规模取用）
+
+条文与分工见 `${FORGE_HOME}/references/constitution.md`「压测四则」。
+
+四则是一轮有产出的动作，不是循环自审；没有改变任何决定的不写进回传。引入或改写任何 skill / 模板前过第 2、4 则：先确认要解决的是能力缺口而不是顺手囤资产，再假设它会把团队带偏，找出会带偏的具体路径。
+
 ## 回传要求
 
 产出完成后，把「结论 + 台账 + 挂接结果」完整回传给主理人（coopanion-forge-lead），不直接对用户做最终报告。

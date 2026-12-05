@@ -1,6 +1,6 @@
 # coopanion-forge —— Cortico / Coopanion 插件制造专家团
 
-日期：2026-11-15（2026-11-28 结构归一并完成 zcode 适配，改动台账见 AUDIT.md 当日条目）
+日期：2026-11-15（2026-11-28 结构归一并完成 zcode 适配；2026-12-05 内核基线跟到 `4bdf1ce`、平台锚点对上游新 main 重核、宪法增补压测四则。改动台账见 AUDIT.md 当日条目）
 
 ## 一句话定位
 
@@ -36,7 +36,7 @@
 - Cortico 扩展。扩展是 npm 包，声明写在它 `package.json` 的 `cortico` 块里。kind 只有三种：world、provider、bot，没有第四类。开发用 TypeScript，装依赖用 pnpm。
 - Coopanion 形象包。形象包不是第四类 Cortico 扩展。figure.json 的 manifest 2 / api 2，装在数据目录 `figures/<id>/`，由桌宠 World 扫描加载，不过扩展两道闸。
 
-Cortico 是引擎与框架，上游仓库 Pal-AI-Lab/Cortico，快照版本 0.2.16（main `9569f55`，2026-11-16 核）。Coopanion 是 Electron 桌面应用；本机装的是哪一档不写死在这里，读 `<HOST>/resources/app/package.json` 的 `version`，取 `<HOST>` 的办法见 `skills/coopanion-forge/references/profile-coopanion.md` §1.1。写扩展时对象是 Cortico 契约；Coopanion 只是它的一个宿主实例。
+Cortico 是引擎与框架，上游仓库 Pal-AI-Lab/Cortico，快照版本 0.2.21（main `ff80a1be`，2026-12-05 核）。Coopanion 是 Electron 桌面应用；本机装的是哪一档不写死在这里，读 `<HOST>/resources/app/package.json` 的 `version`，取 `<HOST>` 的办法见 `skills/coopanion-forge/references/profile-coopanion.md` §1.1。写扩展时对象是 Cortico 契约；Coopanion 只是它的一个宿主实例。
 
 N.E.K.O 平台插件不归本团。N.E.K.O 的插件工作走上游 HorizonCloudy/plugin-forge。平台差异清单见 `platform/kernel-deltas/`。
 
@@ -48,6 +48,7 @@ N.E.K.O 平台插件不归本团。N.E.K.O 的插件工作走上游 HorizonCloud
 - 工作流 H：宿主破坏性变更（RFC / changelog）对扩展机队的影响审计。
 - 双风格文档门禁：文档交付过 ASD-STE100 与 humanizer，见 `references/style-anti-slop.md`。安全扫描与评分规则见 `references/security-checklist.md`。
 - 交付前自检：逐项过 D1–D12 闸门，见 `references/delivery-self-check.md`。
+- 压测四则（2026-12-05 增补进宪法）：第一性原理、先质疑问题本身、推演二阶影响、反方压力测试。每则交可核对的产出，按任务规模取用，见 `references/constitution.md` 同名节。
 - 版本号只有一个来源：`.claude-plugin/plugin.json` 的 `version`。本文不钉具体值（这里钉过 1.0.0，升 1.1.0 那次它就过期了），读法：`python -I -c "import json;print(json.load(open('.claude-plugin/plugin.json',encoding='utf-8'))['version'])"`。基线 sha 另有一处唯一来源，见「内核来源」一节，两处不许互相抄。
 
 ## 安装
@@ -103,7 +104,7 @@ zcode 也能把本仓当插件装（它认 `.claude-plugin/` 清单），但插�
 
 ## 内核来源
 
-本仓通用内核逐字来自 HorizonCloudy/plugin-forge。基线 sha 与对应版本只看 `KERNEL-BASELINE.txt`，本文不钉具体值（这里曾钉 69cde01 / v2.7.0，与台账不同步）。同步工具是 `tools/sync_kernel.py`。本仓不改上游一个字。平台改写的文件单独维护，差异清单见 `platform/kernel-deltas/`。
+本仓通用内核逐字来自 HorizonCloudy/plugin-forge。基线 sha 与对应版本只看 `KERNEL-BASELINE.txt`，本文不钉具体值（这里曾钉 69cde01 / v2.7.0，与台账不同步）。同步工具是 `tools/sync_kernel.py`。本仓不改上游一个字。平台改写的文件单独维护，差异清单见 `platform/kernel-deltas/`。宪法里的「压测四则」是本仓增补的一节，上游 11 条一字未动；它走 `platform/deltas.json` 登记的改写，随每次内核同步重放，台账在 `platform/kernel-deltas/constitution.md`。
 
 ## 自检命令
 
@@ -167,4 +168,4 @@ roster.json  KERNEL-BASELINE.txt  LICENSE  NOTICE
 
 - 许可 MIT。`LICENSE` 从内核基线 2d658a7 起走 verbatim：与上游 `LICENSE` 逐字节相同，MIT 正文完整，含上游 a21cc32 补回的责任限制那一段，署名 2026 云朵 (HorizonCloudy)。第三方署名与出处告示在 `NOTICE`，那件走平台改写：本包不发 `references/neko/`，告示改成指向上游内核仓，所以 `NOTICE` 不是逐字。改写清单在 `platform/deltas.json`。`NOTICE` 不是许可的一部分，不给授权加条件。
 - 内核机制（契约先行、TDD、安全门禁、双风格文档门禁、交付自检）来自 HorizonCloudy/plugin-forge，基线见「内核来源」一节。
-- 「先搜后建」规则本体属 1-dcjiang/neko-reuse-before-build（MIT，v0.3.20 / commit 8388e27，2026-11-16 经 API 解引用核对）。本仓只引用该仓库名与规则，不内嵌条文。执行细节见 `skills/coopanion-forge/references/workflows.md` 第 1a 步。
+- 「先搜后建」规则本体属 1-dcjiang/neko-reuse-before-build（MIT，v0.3.22 / commit a375629，2026-12-05 经 API 解引用核对，与内核 workflows.md 钉的同版；rbb 仓已出到 v0.3.23，内核未跟，本仓不先行）。本仓只引用该仓库名与规则，不内嵌条文。执行细节见 `skills/coopanion-forge/references/workflows.md` 第 1a 步。

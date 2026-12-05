@@ -437,7 +437,7 @@ def _self_test():
     _tmp = [root]
 
     def base(**kw):
-        d = {"schema": SCHEMA_ID, "task": "t", "platform": "cortico@0.2.16",
+        d = {"schema": SCHEMA_ID, "task": "t", "platform": "cortico@0.2.21",
              "decision": "approved", "scope": ["src/**", "package.json"],
              "issued_by": ISSUER, "issued_at": "2026-01-01T00:00:00+08:00"}
         d.update(kw)

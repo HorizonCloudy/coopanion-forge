@@ -18,7 +18,7 @@
     },
     "platform": {
       "type": "string",
-      "description": "目标平台与 profile 版本，如 cortico@0.2.16。"
+      "description": "目标平台与 profile 版本，如 cortico@0.2.21。@ 后面是审议所依据的 profile 快照对应的框架版本。"
     },
     "decision": {
       "enum": ["approved", "rejected"],

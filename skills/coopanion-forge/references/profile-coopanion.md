@@ -22,6 +22,7 @@
 > 3.1 入口 main、7.1 层 2 的 dry-mount 与 vitest md5、8.4 的 Cortina 可引范围）。
 > 本仓上游源现在是五个 git 仓（加 cortico-world-vtuber），⓪ P7 的 for 列表跟着变成五个名字。
 > 其余仍只带 `(NN-档案 §节)` 标记的结论，本没有升成 [FACT]，一律按上面那条 [未核验] 规矩读。
+> 2026-12-05 那一轮是底座刷新，没有新增事实条目：全部行号锚点对着 Cortico main `ff80a1be1`（v0.2.21）与 Coopanion main `8d3b478fc`（v0.2.28）逐条重核，移位的改到新位；三处内容随上游变了，就地改写并注明。复跑记录在文末 ⓪ 节开头，移位清单在本仓 AUDIT.md 当日条目。
 
 ## 先跑这个
 
@@ -36,10 +37,10 @@
 
 ### 1.1 两个对象：Cortico 与 Coopanion
 
-- Cortico 是引擎与框架。上游仓库 Pal-AI-Lab/Cortico，快照版本 0.2.16（main `9569f5520`，release v0.2.16 发布于 2026-11-16T02:28:34Z）。上一档快照是 0.2.15（2026-11-15 记）。(01-cortico-core §1)(转引 cortico-notes.md §1，2026-11-16 复核)
+- Cortico 是引擎与框架。上游仓库 Pal-AI-Lab/Cortico，快照版本 0.2.21（main `ff80a1be1`，release v0.2.21 发布于 2026-12-03T23:56:54Z，2026-12-05 核）。上两档快照是 0.2.16（main `9569f5520`，2026-11-16 记）与 0.2.15（2026-11-15 记）。三档的契约档位都是 6/6/7。(01-cortico-core §1)(转引 cortico-notes.md §1，2026-12-05 复核)
 - Cortico 根 仓库根的 package.json 是 private。它自己不发 npm。(01-cortico-core §7)
 - npm 上的 `cortico` 包由 `publish:package` 现场生成另一份清单。它发布未编译的 TS 源码。(01-cortico-core §7)
-- Coopanion 是 Electron 桌面应用产品。上游 release 已到 v0.2.21（2026-11-16T02:41:51Z，main `338854e79`），许可证 AGPL-3.0-or-later。安装版本不写死，读法：取 `<HOST>/resources/app/package.json` 的 `version`。一条陷阱先记在这儿：`<HOST>` 不等于 `%LOCALAPPDATA%`。2026-11-17 本会话先按 C 盘的 `%LOCALAPPDATA%/Programs/Coopanion` 找，报「没装」，那是错的——本机实际装在 `E:/Users/54301/AppData/Local/Programs/Coopanion`，即用户目录树跟着盘符走。所以查之前先用 `tasklist` 找 `Coopanion.exe`，再用 `Get-Process Coopanion | Select -Expand Path` 取真路径，别拼常量。实跑结果：本机 `version` = 0.2.21（2026-11-17 读）。`updater.log` 里还留着 2026-11-13 那条「0.2.20 无更新」的记录，之后自动升到 0.2.21。(16-coopanion-app §1)
+- Coopanion 是 Electron 桌面应用产品。上游 release 已到 v0.2.28（2026-12-04T00:09:47Z，main `8d3b478fc`，2026-12-05 核；上一档是 v0.2.21，2026-11-16T02:41:51Z，main `338854e79`），许可证 AGPL-3.0-or-later。安装版本不写死，读法：取 `<HOST>/resources/app/package.json` 的 `version`。一条陷阱先记在这儿：`<HOST>` 不等于 `%LOCALAPPDATA%`。2026-11-17 本会话先按 C 盘的 `%LOCALAPPDATA%/Programs/Coopanion` 找，报「没装」，那是错的——本机实际装在 `E:/Users/54301/AppData/Local/Programs/Coopanion`，即用户目录树跟着盘符走。所以查之前先用 `tasklist` 找 `Coopanion.exe`，再用 `Get-Process Coopanion | Select -Expand Path` 取真路径，别拼常量。实跑结果：本机 `version` = 0.2.28（2026-12-05 读；2026-11-17 那次读到的是 0.2.21）。`updater.log` 里还留着 2026-11-13 那条「0.2.20 无更新」的记录，之后自动升到 0.2.21。(16-coopanion-app §1)
 - Coopanion 的 docs/DEVELOPMENT.md 逐字写「Cortico 是内核,Coopanion 是用它做的一个产品」。(16-coopanion-app §5)
 - Coopanion 内置一份 Cortico 源码副本 `build/cortico/`。那份 package.json 只剩 name、private、type 三字段。(01-cortico-core §7)(16-coopanion-app §4)
 - 内置副本没有独立版本号。框架读它算内建扩展版本时得到 null。(00-SNAPSHOT §3.3)
@@ -182,9 +183,9 @@
 - 不变式：上一版 == 当前版 − 1，对 3/3 类成立。`previous-contract.test.ts:31` 守住它，契约再加一时该测试变红。(02-ext-manifest §6、§10)
 - 比上一版更旧的值走 apiTooOld 拒绝。`'5'` 这种字符串先被非正整数闸拒掉，两闸不冲突。(02-ext-manifest §6、§4 步6)
 - 递增纪律：`WorldDefinition` 的不兼容变更只加 world。`ProviderModule` 只加 provider。`BotDefinition`（连同 `BotParts`、`Persona`、`LoadedConfig`）只加 bot。`WebUiPanelContext` 与其余共用接口变更时三类一起加一。同一次发布里的多处变更合计加一。(02-ext-manifest §3、§2)
-- 扩展 API 与 WebUI 协议分别版本化。契约版本与框架包版本是两套数：api 6/6/7 对 framework 0.2.16。2026-11-16 复核：`src/extensions/manifest.ts:23-27 @9569f55` 的 `EXTENSION_API_VERSIONS` 仍是 `{ world: 6, provider: 6, bot: 7 }`，v0.2.16 没动契约档位。(02-ext-manifest §2、§6)(01-cortico-core §7)
+- 扩展 API 与 WebUI 协议分别版本化。契约版本与框架包版本是两套数：api 6/6/7 对 framework 0.2.16 起到 0.2.21。2026-11-16 复核：`src/extensions/manifest.ts:23-27 @9569f55` 的 `EXTENSION_API_VERSIONS` 仍是 `{ world: 6, provider: 6, bot: 7 }`，v0.2.16 没动契约档位。2026-12-05 复核：同一区间在 `@ff80a1be` 仍是这组值，v0.2.21 没动契约档位，该文件 blob 也没变。(02-ext-manifest §2、§6)(01-cortico-core §7)
 - 运行时要求另写：`engines.node ">=22"`，`packageManager "pnpm@11.28.6"`，启动器硬校验 MIN_NODE_MAJOR = 22。(01-cortico-core §5)
-- 三份模板同样写 `engines.node ">=22"`、`packageManager pnpm@11.28.6`、devDependencies 钉 `cortico: "^0.2.16"`。三处的实读锚：`templates/extension/world/package.json:34 @9569f55`、`templates/extension/provider/package.json:34`、`templates/extension/bot/package.json:35`——bot 那份多一行，钉值落在 :35 不是 :34，2026-11-17 按 tag blob 与本仓副本各数一遍，两边一致。npm 已发 0.2.16 且 `dist-tags.latest` 指向它（2026-11-17 现读 `https://registry.npmjs.org/cortico`），所以 `^0.2.16` 解析得到，装包指引不破。上一档钉 `^0.2.15`，那是 2026-11-15 的模板值。(templates/extension/{world,provider,bot}/package.json @9569f55，2026-11-17 逐份重读)
+- 三份模板同样写 `engines.node ">=22"`、`packageManager pnpm@11.28.6`、devDependencies 钉 `cortico: "^0.2.21"`（2026-12-05 本仓模板跟到 `ff80a1be` 之前钉的是 `^0.2.16`）。三处的实读锚：`templates/extension/world/package.json:34 @ff80a1be`、`templates/extension/provider/package.json:34`、`templates/extension/bot/package.json:35`——bot 那份多一行，钉值落在 :35 不是 :34，2026-11-17 按 tag blob 与本仓副本各数一遍，两边一致，2026-12-05 跟版后行号没变。npm 已发 0.2.21 且 `dist-tags.latest` 指向它（2026-12-05 现读 `https://registry.npmjs.org/cortico`），所以 `^0.2.21` 解析得到，装包指引不破。更早两档钉 `^0.2.16`（2026-11-17 的模板值）与 `^0.2.15`（2026-11-15 的模板值）。(templates/extension/{world,provider,bot}/package.json @ff80a1be，2026-12-05 与上游检出逐份比对；来源 sha 与逐文件哈希见 `templates/PROVENANCE.json`)
 
 ### 2.6 上一版过渡层的真实后果
 
@@ -205,7 +206,7 @@
 - `pnpm describe:extension <包目录>` 生成它。若 `cortico.describe` 未设置，脚本把该键写回 package.json。(11-describe-artifact §1)
 - `files` 不含 describe 文件时，脚本只 console.log 提示，不改退出码。本地过、线上缺是判定链的真实缺口。(11-describe-artifact §4)
 - 索引仓 scan 从 npm tarball 取该文件。文件缺失或超过 `MAX_DESCRIBE = 1024 * 1024` 时记 skipped，包条目里就没有 describe。(11-describe-artifact §4)
-- 三份模板的 `cortico.describe` 都写 `describe.json`，`files` 都含 `describe.json`，三份都自带一份预生成的 `describe.json`。(templates/extension/{world,provider,bot}/package.json 的 `cortico.describe` 与 `files`，@9569f55 逐份实读 2026-11-16)(11-describe-artifact §4)
+- 三份模板的 `cortico.describe` 都写 `describe.json`，`files` 都含 `describe.json`，三份都自带一份预生成的 `describe.json`。(templates/extension/{world,provider,bot}/package.json 的 `cortico.describe` 与 `files`，2026-11-16 逐份实读于 9569f55，2026-12-05 对 ff80a1be 复读未变；同日在 v0.2.21 检出里用 `describe:extension` 重新生成三份的 `describe.json`，与自带那份逐字相同)(11-describe-artifact §4)
 - `checkDescribe` 的七种 failure：生成抛错、定义没写 describe、实例工具名未声明、package.json 没有 `cortico.describe`、指的文件不在、不是合法 JSON、与重新生成的内容不一致。(11-describe-artifact §5)
 - `checkDescribe` 的两种 warning：Persona 没有 `ownToolNames()`、默认配置下 `tools()` 的 description 或 parameters 与声明不同。(11-describe-artifact §5)
 
@@ -214,7 +215,7 @@
 ### 3.1 入口文件怎么定位
 
 - 装载器算入口：`const rel = pick(pkg.exports) ?? pkg.module ?? pkg.main ?? 'index.js';`。`pick` 读 `exports` 的 `.`、`import`、`default`。(07-templates §6.1)
-- 三份模板都不写 `exports`，落到 `main`。world 与 provider 是 `./src/index.ts`，bot 是顶层 `./index.ts`。(templates/extension/{world,provider,bot}/package.json 的 main 与 cortico 块，@9569f55 实读 2026-11-16：三份的 `cortico.api` 分别是 6、6、7，与当前契约同档；`scripts` 都只有 test 与 typecheck 两条)(07-templates §6.1、§5)
+- 三份模板都不写 `exports`，落到 `main`。world 与 provider 是 `./src/index.ts`，bot 是顶层 `./index.ts`。(templates/extension/{world,provider,bot}/package.json 的 main 与 cortico 块，2026-11-16 实读于 9569f55、2026-12-05 对 ff80a1be 复读未变：三份的 `cortico.api` 分别是 6、6、7，与当前契约同档；`scripts` 都只有 test 与 typecheck 两条)(07-templates §6.1、§5)
 - `main` 指向未编译的 `.ts` 能跑，因为宿主经 tsx 直载。上游 fork 子进程时 `execArgv` 带 `['--import','tsx']`，Coopanion 的 `core/boot.ts` 同样带 `--import tsx`。(01-cortico-core §4)(16-coopanion-app §2)
 
 ### 3.2 三类入口的默认导出形状
@@ -292,7 +293,7 @@
 - `reasoningTiers` 空表 = 开放：`reasoningEffort` 收任意非空串，`effortSuggestions` 供候选。(04-provider-contract §2、§5)
 - 实例必填 `client: BaseProvider`，其 `respond(request, options?)` 返回 `Promise<Generation>`。(04-provider-contract §2)
 - 实例可选：`handlesRefusedImages?`、`listModels?`、`control?`、`compatibilityKey?()`、`start?()`、`stop?()`、`contextWindow?(model)`。(04-provider-contract §2)
-- 宿主内建 provider-coo 的附件出访面（Coopanion main 338854e 实读，2026-11-16）：`packages/cortico-provider-coo/src/gemini/wire.ts:48-56` 是一张 `INLINE_MIMES` 白名单，收 wav/mp3/aiff/aac/ogg/flac 与 mp4/mpeg/mov/avi/flv/mpg/webm/wmv/3gpp，另加 `application/pdf` 与 `text/plain`。`geminiInlineMime()`（:60-63）先把 mime 转小写、按 `;` 剥参数，再查表，`image/*` 直接放过。表外类型返回 null，调用处 `continue` 跳过这条附件，整单不失败（:153-155）。单请求预算 `INLINE_MAX_CHARS = 18 * 1024 * 1024` 个 base64 字符（:64-69，注释写明是压在 Gemini 20 MB 之下），超预算的附件被丢、它那一行文本保留。前提是 core 已把附件按类型保真落盘：Cortico 那一改是 `1f5c6617`（0.2.16 里），旧 core 上不成立。给自家 provider 设计附件路径时，这张表就是宿主侧的参照实现。[未实机]
+- 宿主内建 provider-coo 的附件出访面（Coopanion main 8d3b478f 实读，2026-12-05 复核；首读 338854e，2026-11-16）：`packages/cortico-provider-coo/src/gemini/wire.ts:48-56` 是一张 `INLINE_MIMES` 白名单，收 wav/mp3/aiff/aac/ogg/flac 与 mp4/mpeg/mov/avi/flv/mpg/webm/wmv/3gpp，另加 `application/pdf` 与 `text/plain`。`geminiInlineMime()`（:60-63）先把 mime 转小写、按 `;` 剥参数，再查表，`image/*` 直接放过。表外类型返回 null，调用处 `continue` 跳过这条附件，整单不失败（:147-150）。单请求预算那句作废：2026-11-19 上游提交 `64e19874c`（#761，提交标题原话是「不再预筛 18 MiB 内联附件，被拒后由 Cortico 去掉附件重发」）起，`INLINE_MAX_CHARS` 常量整个删除，本文件已无这个符号。前提是 core 已把附件按类型保真落盘：Cortico 那一改是 `1f5c6617`（0.2.16 里），旧 core 上不成立。给自家 provider 设计附件路径时，这张表就是宿主侧的参照实现。[未实机]
 - `start?()` 与 `stop?()` 的同步性、签名与调用时机，reports 未记载。(04-provider-contract §2) [未核验]
 - `host` 提供 `stateDir`（`<部署根>/providers/<端点名>/`，归实例独占）、`secret(name)`、`readBlob(handle)`、`keepThinking()`、`log` 等。密钥优先级：预览覆盖值 > 进程环境 > 端点 `.env`。(04-provider-contract §2、§7)
 - provider 必须在 `createBot` 解析端点配置前注册。(04-provider-contract §8)(01-cortico-core §4)
@@ -346,8 +347,8 @@
 
 - 工具只在两处声明：World 的 `tools()` 与 Bot 的 `SessionDecl.tools()`。Persona 上没有工具。(03-world-contract §2、05-bot-contract 工具归属)
 - `ToolDef` = `name`/`description`/`parameters` + `tags` + `handler`，另可选 `barrierAfter?`、`streamsOutput?`、`endsTurn?`、`interruptible?`。(03-world-contract §4)
-- `streamsOutput` 的确切语义（Cortico main 9569f55 实读）：带 `barrierAfter` 的工具之后，同一条 assistant 输出里的后续调用被跳过，标了 `streamsOutput` 的除外——它在模型还在吐参数时就照常执行。判定在 `src/core/loop.ts:1420` 那句 `if (pastBarrier && !def?.streamsOutput)`，成文说明在同文件 `:2186`。字段声明与注释在同仓 `src/core/types.ts:276` 与 `:269`。
-- 跳过类回执末尾补的那一行由 `src/core/markers.ts:31` 的 `streamedPastBarrier` 生成，字面量形如 `[streaming tools in this response ran as usual: ...]`。
+- `streamsOutput` 的确切语义（Cortico main ff80a1be 实读，2026-12-05 复核；首读 9569f55）：带 `barrierAfter` 的工具之后，同一条 assistant 输出里的后续调用被跳过，标了 `streamsOutput` 的除外——它在模型还在吐参数时就照常执行。判定在 `src/core/loop.ts:1450` 那句 `if (pastBarrier && !def?.streamsOutput)`，成文说明在同文件 `:2301`。字段声明与注释在同仓 `src/core/types.ts:276` 与 `:269`。
+- 跳过类回执末尾补的那一行由 `src/core/markers.ts:35` 的 `streamedPastBarrier` 生成，字面量形如 `[streaming tools in this response ran as usual: ...]`。
 - 活样本（cortico-world-vtuber@e455703；这里一律写裸文件名，探针不路由该仓）：该仓把 `vtuber_act` 标了 `streamsOutput: true` 与 `tags: ['speak']`，声明在 `world.ts:1147`。它自己的注释写「输出旁路在参数流里就开演,Core 的屏障不跳过它,回执是这次演出的真实结果」。术语按 Cortico 的叫「输出接收器 / OutputTap」，vtuber 侧叫「输出旁路」，同一个东西两个名。[团队判断] 只给「说话与演出」这类只读输出的工具标；会改外部状态的标上去就等于绕过屏障，本团不建议。
 - 工具名在一个 bot 内全局唯一。模型按名字调用，Core 按名字归属与隐藏。(03-world-contract §1)
 - 撞名是运行时硬门槛：命中保留帧名或被别的 World 占用时，装配层拒绝挂载并报原因。(03-world-contract §4)
@@ -376,7 +377,7 @@
   minecraft 的 `piggyback`；把 `src/core` 一起数得 57；按「行」数（含 `opts?.trigger` 这种非字面量）得 60。
   三个口径都不等于旧文的「50」，所以旧那句作废。(03-world-contract §3；2026-11-17 三个口径各数一遍)
 - 事件 ts 由 Core 改写：`Date.parse` 认得的串换成部署时区的墙上时间加偏移，时刻不变，认不出的原样落库。(src/core/core.ts:500-503 的 `deploymentTs`，读于 9569f55)
-- 改写点只有两处：`pushEvent` 落库时重写，`pushCandidate` 对原始事件同样重写；`pushDeferred` 不经过这一步。(src/core/core.ts:525 的 `deploymentTs`，另见 :560，读于 9569f55)
+- 改写点只有两处：`pushEvent` 落库时重写，`pushCandidate` 对原始事件同样重写；`pushDeferred` 不经过这一步。(src/core/core.ts:527 的 `deploymentTs`，另见 :562，读于 9569f55；行号 2026-12-05 对 ff80a1be 复核)
 - 上游把这条规范写进文档：ts 由 nowIso 生成，`Z` 结尾的 UTC 串落库时换成部署时区，时刻不变。(docs/worlds.md:60-61 的 `nowIso`，读于 9569f55)
 - 官方内置 World 的降档先例：minecraft 从第 2 次起给重连失败事件带搭车档，第 1 次不带。(src/worlds/minecraft/world.ts:3880 的 `trigger`，读于 9569f55)
 - 同一处的注释写明理由：第一次掉线立即投递，之后每次重连没成就不单独触发投递，随下一批带上。(src/worlds/minecraft/world.ts:3860-3861 的 `piggyback`，读于 9569f55)
@@ -404,10 +405,10 @@
 - World 的 `ctx.dataDir` 是部署级共享目录，同名文件会互相覆盖。文件名与 storage key 以 World id 开头是文档约定。(03-world-contract §8)
 - 实际偏差存在：`qq` 的存储 key 是 `vision`，不以 id 开头。干跑不查存储 key。(03-world-contract §8)
 - `GET /api/storage` 清单项含 `owner`；`POST /api/storage/clear` 的 key 与 owner 走 query 不走 body。(09-webui-routes §2.2、08-deploy-env-storage /api/storage 节)
-- 用量账本按 4 MiB 分块读，块与块之间让出事件循环，账本大小不再受 V8 最大串长限制。(src/core/usage-log.ts:7 的 `READ_CHUNK_BYTES`，另见 :106 的 `setImmediate`，读于 9569f55)
+- 用量账本按 4 MiB 分块读，块与块之间让出事件循环，账本大小不再受 V8 最大串长限制。(src/core/usage-log.ts:7 的 `READ_CHUNK_BYTES`，另见 :117 的 `setImmediate`，读于 9569f55；行号 2026-12-05 对 ff80a1be 复核)
 - 三个方法换了形状：两个变 async，`count()` 返回 number 或 null；首次扫描完成前给 null，问一次就把扫描排上去。(src/core/usage-log.ts:114 的 `readAll`，另见 :123 的 `count`、:129 的 `clear`，读于 9569f55)
 - WebUI 的 usage 行首屏可能只给体积：`stat` 遇到 null 计数时直接返回字节数。(src/bot.ts:253-256 的 `stat`，读于 9569f55)
-- 同一块 aggregate 等异步读取完成，clear 按钮等异步清理返回的条数。(src/bot.ts:1050 的 `readAll`，另见 :258 的 `clear`，读于 9569f55)
+- 同一块 aggregate 等异步读取完成，clear 按钮等异步清理返回的条数。(src/bot.ts:1054 的 `readAll`，另见 :258 的 `clear`，读于 9569f55；行号 2026-12-05 对 ff80a1be 复核)
 - 附件落盘名只看 MIME 的主类型，分号后面的参数不参与；表里共 21 项。(src/core/blobs.ts:85 的 `EXT_BY_MIME`，读于 9569f55)
 - 附件表新增 10 项音频与视频类型：`audio/ogg`、`audio/webm`、`audio/flac`、`audio/aac`、`audio/mp4`、`audio/aiff`、`video/mp4`、`video/webm`、`video/quicktime`、`video/mpeg`。(src/core/blobs.ts:14-35 的 `EXT_BY_MIME`，读于 9569f55)
 - 旧附件不回改：本区间没有迁移脚本，0.2.16 之前落成 `.bin` 的文件仍是 `.bin`，按句柄反查只能拿 `application/octet-stream`。(commit `1f5c6617b75b215fb6db192850b0a1f885810d7c`，在 0.2.15..0.2.16 区间内，2026-11-17 实读 git log 与 diff)
@@ -444,7 +445,7 @@
 
 - 跨站写闸门：非 GET/HEAD/OPTIONS 且跨站 → `403`；Host 白名单不过 → `421`。监听与端口默认见 6.6。(09-webui-routes §1)
 - 扩展代码在 bot 进程内运行，宿主不限制它出访。2026-11-17 在 Cortico `0.2.16` 的 `src/` 全量搜过 `undici`、`agent:`、`dispatcher`、`sandbox` 四类关键词：命中的三处全是 Web 响应头的沙箱，没有一处管扩展进程的出访。这条从 [未核验] 改成「实测无此机制」，搜法一起留着，上游加限制时按同样方式复查
-- 那三处沙箱本身值得记，它们容易被误当成「扩展被沙箱了」：`src/web/server.ts:1678` 给 Persona 后端交回的可执行类型加 `Content-Security-Policy: sandbox`，注释写明是让这类内容在新标签里也跑不了脚本；同文件 `:2067` 对 `image/svg+xml` 的图标加 `default-src 'none'; style-src 'unsafe-inline'; sandbox`。两条都只护浏览器侧，与扩展进程无关。
+- 那三处沙箱本身值得记，它们容易被误当成「扩展被沙箱了」：`src/web/server.ts:1679` 给 Persona 后端交回的可执行类型加 `Content-Security-Policy: sandbox`，注释写明是让这类内容在新标签里也跑不了脚本；同文件 `:2065` 对 `image/svg+xml` 的图标加 `default-src 'none'; style-src 'unsafe-inline'; sandbox`。两条都只护浏览器侧，与扩展进程无关。
 - 市场侧出访目标固定三个域：`raw.githubusercontent.com`、`api.github.com`（含 GraphQL）、配置的 npm registry；索引源可经 `indexBase` 替换。(10-market-install §2、09-webui-routes §2.6)
 - 生态实态：14/353 个包在文本里写死 `127.0.0.1:<端口>`，`localhost:端口` 0 见；9880–9883 被多个语音包共用，无统一分配机制。(c04-capability-usage §5)
 - 形象包帧的 CSP 边界见第 10 章，不在扩展进程内。(13-figure-runtime §5)
@@ -515,7 +516,7 @@
 Core 侧工具回执的实际形状（Cortico main 9569f55 实读，2026-11-16）：
 
 - 回执正文是字符串。失败不靠异常，靠一个标记字段：`src/core/types.ts:259-260` 逐字写 `failed?: true`，注释「执行失败；工具调用记录据此标记 failed」。
-- 两条自动转 failed 的路径：参数坏 → `src/core/loop.ts:1442` 发 `TOOL_FAILED_BAD_ARGS`；handler 返回坏值 → `src/core/loop.ts:2167` 用 `toolFailedBadReturn(def.name, got)` 包装，`:2171` 同一形状。扩展抛错也走这一族，不炸主循环。
+- 两条自动转 failed 的路径：参数坏 → `src/core/loop.ts:1472` 发 `TOOL_FAILED_BAD_ARGS`；handler 返回坏值 → `src/core/loop.ts:2282` 用 `toolFailedBadReturn(def.name, got)` 包装，`:2286` 同一形状。扩展抛错也走这一族，不炸主循环。
 - 跳过类回执是一组写死的英文串，全在 `src/core/markers.ts:27-44`：`[not executed: function call incomplete]`、`[not executed: review the preceding tool result first]`（屏障跳过）、`[not executed: this thread already ended]`、`[not executed: stream aborted mid-response]`、`[not executed: interrupted by a new event]`、`[not executed: main loop stopped]`，另加 `[an interrupt signal was sent while this tool ran]`、`[tool result unavailable: shutdown interrupted the round]`，以及 `streamedPastBarrier` 那一行。断言测试要按这些字面量配，别自己造中文串。
 - 别把参考世界的文风当契约：cortico-world-vtuber 的回执是中文方括号前缀加错误码。该仓 `act-script.ts:3` 定义 `INVALID_ACT_SCRIPT_SHAPE = 'invalid_script_shape'`，同文件 `:48` 逐字返回 `'[vtuber_act 失败] invalid_script_shape: script 必须是普通字符串台本…'`。裸文件名写法是故意的，探针不路由那个仓。那是那个 World 自己的作者风格，不是 Core 规定。两种写法不要混着写成一种，也不要拿前者去断言后者。
 
@@ -572,7 +573,7 @@ HTTP 层（WebUI）：
 | 413 | prompts 内容 UTF-8 字节超 1MB | (09-webui-routes §2.7) |
 | 421 | Host 白名单不过 | (09-webui-routes §1) |
 | 428 | 未登录 GitHub 投票/发帖（含令牌被撤后删文件重定向到此码） | (10-market-install §7) |
-| 500 | 面板页内抛错；storage `clear()` 抛错。0.2.16 起 `usage` 这一项走 Promise 分支：路由里写 `await part.clear()`（src/web/server.ts:1827，读于 9569f55） | (09-webui-routes §2.2、§2.8) |
+| 500 | 面板页内抛错；storage `clear()` 抛错。0.2.16 起 `usage` 这一项走 Promise 分支：路由里写 `await part.clear()`（src/web/server.ts:1825，读于 9569f55；行号 2026-12-05 对 ff80a1be 复核） | (09-webui-routes §2.2、§2.8) |
 | 502 | npm 搜索失败；registry 侧 provider 错误；GitHub GraphQL 其余错误；索引 schema 不认识 | (09-webui-routes §2.6、10-market-install §7) |
 | 503 | 能力未挂载（market、check、panel no-surface、path-picker 不可用）；关机中 `shuttingDown` | (09-webui-routes §2.6、§2.8、10-market-install §6) |
 
@@ -705,7 +706,7 @@ CORTICO_COMPANION_DATA=<空目录> pnpm run dev   # 宿主开发模式，干净�
 ```
 
 - 隔离变量清单：`CORTICO_HOME`、`CORTICO_EXTENSIONS_DIR`、`CORTICO_MARKET_INDEX_BASE`、`CORTICO_PORT`（dev 缺省 8848）。(_PROFILE-DRAFT §7.1)
-- 停宿主的口径（代码读实 2026-11-16，未实机）：上游没有停止脚本，停止就向 core 进程发 `SIGINT`（Ctrl+C 的形状），触发信号清单见 3.10。没停干净不会静默过去：端口被上一个实例占着时框架按 6.6 的规则顺延最多 5 个候选，并在 `src/web/server.ts:1487` 那个 `maxAttempts` 候选循环里打 warn，文案见同文件 `:1494`「端口 X 被占用或不可监听，改用 Y」，`:1492` 那句注释写的就是「便于发现预期端口被其他实例占用」。排障含义：残留的旧宿主占住 8848 时，你连上的可能是它，返回的是旧进程的 200 与旧数据，不是全 404。归因前先核对端口占用，再怀疑扩展本身。等待上限取 6.1 的 `SHUTDOWN_GRACE_MS = 95000`、`EXTENSIONS_WAIT_MS = 65_000` 与 stop 宽限 `35_000`，别照抄内核 sandbox 脚本里的 3 秒。本节整条 [未核验]：7.1 层 3 的既有纪律禁止本轮启动宿主。
+- 停宿主的口径（代码读实 2026-11-16，行号 2026-12-05 复核，未实机）：上游没有停止脚本，停止就向 core 进程发 `SIGINT`（Ctrl+C 的形状），触发信号清单见 3.10。没停干净不会静默过去：端口被上一个实例占着时框架按 6.6 的规则顺延最多 5 个候选，并在 `src/web/server.ts:1488` 那个 `maxAttempts` 候选循环里打 warn，文案见同文件 `:1494-1495`「端口 X 被占用或不可监听，改用 Y」，`:1493` 那句注释写的就是「便于发现预期端口被其他实例占用」。排障含义：残留的旧宿主占住 8848 时，你连上的可能是它，返回的是旧进程的 200 与旧数据，不是全 404。归因前先核对端口占用，再怀疑扩展本身。等待上限取 6.1 的 `SHUTDOWN_GRACE_MS = 95000`、`EXTENSIONS_WAIT_MS = 65_000` 与 stop 宽限 `35_000`，别照抄内核 sandbox 脚本里的 3 秒。本节整条 [未核验]：7.1 层 3 的既有纪律禁止本轮启动宿主。
 - 还有一条不启动宿主也能拿到动态证据的路子（2026-11-17 实测）：在 Cortico 检出里装好依赖后跑它自己的测试。`npx vitest run tests/extensions.test.ts tests/extension-removal.test.ts tests/boot.test.ts` 三项 74 条用例全绿、八秒级；全量 `npx vitest run` 是 291 个文件、5135 条（文件数 2026-11-17 重数仍 291：`git ls-files | grep -cE '\.test\.(ts|tsx|js)$'`；5135 是 vitest 报告的实跑数，本轮没重跑，沿用 2026-11-16 记录），本机 5068 通过、63 失败、4 跳过、约十五分钟。失败集中在两类，本机原因查到了。
   一类是 `tests/web/` 下几个文件整文件红：core-pager 3/3、feature-providers 22/22、prompts-page 15/15。日志伴随一条 Node 实验警告：localStorage 不可用，因为没给 `--localstorage-file`。本机 Node 是 27.0.0-alpha，框架要求的运行时是 22.x 线。同目录 client-ui 的 115 条全绿，所以红的判据是「依赖 localStorage 的那批」，不是 web 用例全坏。
   另一类是 worlds/minecraft 的 bridge 里有 1 条 viewer 端口用例失败，那要 Minecraft 侧环境。
@@ -744,9 +745,9 @@ CORTICO_COMPANION_DATA=<空目录> pnpm run dev   # 宿主开发模式，干净�
 | 路由 | 行号 | 回执 |
 |---|---|---|
 | `GET /api/auth/status` | src/web/server.ts:1597 | `{ required, authenticated }` (09-webui-routes §2.1) |
-| `GET /api/status` | src/web/server.ts:1653 | `{ ...safeStatus(), uptimeSec }` (09-webui-routes §2.1) |
-| `GET /api/run/lifecycle` | src/web/server.ts:1973 | `{ deployment, bootId, ready }` (09-webui-routes §2.1) |
-| `GET /api/capabilities` | src/web/server.ts:1714 | `{ capabilities }` (09-webui-routes §2.1) |
+| `GET /api/status` | src/web/server.ts:1654 | `{ ...safeStatus(), uptimeSec }` (09-webui-routes §2.1) |
+| `GET /api/run/lifecycle` | src/web/server.ts:1971 | `{ deployment, bootId, ready }` (09-webui-routes §2.1) |
+| `GET /api/capabilities` | src/web/server.ts:1711 | `{ capabilities }` (09-webui-routes §2.1) |
 | `GET /api/framework/release` | src/web/server.ts:1657 | 框架新版检查结果原样 JSON (09-webui-routes §2.1) |
 | `GET /api/extensions` | src/web/server.ts:1978 | 已装列表，逐项带五态 state (09-webui-routes §2.6) |
 | `GET /api/extensions/updates` | src/web/server.ts:1991 | 更新检查 (09-webui-routes §2.6) |
@@ -754,18 +755,18 @@ CORTICO_COMPANION_DATA=<空目录> pnpm run dev   # 宿主开发模式，干净�
 | `GET /api/extensions/package` | src/web/server.ts:2042 | 包详情，?name= 必填 (09-webui-routes §2.6) |
 | `GET /api/extensions/comments` | src/web/server.ts:2157 | 评论，?name= 必填、&cursor= (09-webui-routes §2.6) |
 | `GET /api/webui/manifest` | src/web/server.ts:2252 | 失败也回结构空壳 (09-webui-routes §2.8) |
-| `GET /api/webui/lamps` | src/web/server.ts:2277 | 取灯失败回 `200 { lamps: {} }` (09-webui-routes §2.8) |
+| `GET /api/webui/lamps` | src/web/server.ts:2275 | 取灯失败回 `200 { lamps: {} }` (09-webui-routes §2.8) |
 
 形象包路由在桌宠服务自己的端口上，不在控制台 server.ts：`GET /api/figures`（packages/cortico-world-desktop-pet/src/server.ts:309-319，数组，无 CSP）(13-figure-runtime §13)；`GET /api/figures/status`（packages/cortico-world-desktop-pet/src/server.ts:321-325，转引 _PROFILE-DRAFT §7.2）。
 
 易错：不存在或不是 GET 的路由。
 
 - 全文件共 79 条注册：GET 41 条，POST 38 条。PUT / DELETE / PATCH / OPTIONS / all 的注册数各 0。(09-webui-routes §1)
-- `/health`、`/api/health`、`/healthz`、`/readyz` 都不存在。健康语义由 `GET /api/status`（src/web/server.ts:1653）、`GET /api/auth/status`（src/web/server.ts:1597）、`GET /api/run/lifecycle`（src/web/server.ts:1973）承担。(09-webui-routes §4)
+- `/health`、`/api/health`、`/healthz`、`/readyz` 都不存在。健康语义由 `GET /api/status`（src/web/server.ts:1654）、`GET /api/auth/status`（src/web/server.ts:1598）、`GET /api/run/lifecycle`（src/web/server.ts:1971）承担。(09-webui-routes §4)
 - `GET /api/extensions/check` 不存在，只有 POST（src/web/server.ts:2071）。(09-webui-routes §3)
 - install / uninstall 也只有 POST：src/web/server.ts:2090、src/web/server.ts:2111。没有 `DELETE /api/extensions/:name`。(09-webui-routes §4)
 - `GET /api/webui`（裸前缀）不存在。(09-webui-routes §4)
-- `POST /api/storage/clear`（src/web/server.ts:1816）是 POST 但没有 body，key 与 owner 走 query。(09-webui-routes §2.2)
+- `POST /api/storage/clear`（src/web/server.ts:1814）是 POST 但没有 body，key 与 owner 走 query。(09-webui-routes §2.2)
 - check 的 body 把 name/version/path 包在 `target` 下；install/uninstall 的同名参数在顶层。(09-webui-routes §3)
 - 登录闸门：未授权回 401 `{error: loginRequired}`，`GET /` 与 /index.html 例外。(09-webui-routes §1)
 
@@ -793,7 +794,7 @@ curl -s http://127.0.0.1:17788/api/extensions
 ```
 
 - 看目标包 `"state":"loaded"`。这条 curl 本轮未执行，因调研禁止启动宿主。(_PROFILE-DRAFT §7.3) [未核验]
-9. 形象包不算扩展：加载成功 = 帧在 20 秒内发出 `ready`，`READY_MS = 20_000`（packages/cortico-world-desktop-pet/web/body-host.js:23）。(13-figure-runtime §8)
+9. 形象包不算扩展：加载成功 = 帧在 20 秒内发出 `ready`，`READY_MS = 20_000`（packages/cortico-world-desktop-pet/web/body-host.js:25）。(13-figure-runtime §8)
 
 ## 8. 生态与市场
 
@@ -856,13 +857,13 @@ curl -s http://127.0.0.1:17788/api/extensions
 
 ### 8.4 官方源
 
-- Cortico 框架仓：github.com/Pal-AI-Lab/Cortico（MIT，0.2.16，main `9569f5520` @2026-11-16）。docs/、templates/extension/ 三模板、bots/ 三只都在里面。(_PROFILE-DRAFT §8.4)(cortico-notes.md §1)
-- Coopanion 宿主仓：github.com/Pal-AI-Lab/Coopanion（AGPL-3.0-or-later，v0.2.21，main `338854e79` @2026-11-16）。桌宠与形象包代码在 packages/cortico-world-desktop-pet。(_PROFILE-DRAFT §8.4)(cortico-notes.md §1)
+- Cortico 框架仓：github.com/Pal-AI-Lab/Cortico（MIT）。当前快照 0.2.21（main `ff80a1be1`，release v0.2.21 发布于 2026-12-03T23:56:54Z，2026-12-05 核）；上一档是 0.2.16（main `9569f5520` @2026-11-16）。docs/、templates/extension/ 三模板、bots/ 三只都在里面。(_PROFILE-DRAFT §8.4)(cortico-notes.md §1、§6)
+- Coopanion 宿主仓：github.com/Pal-AI-Lab/Coopanion（AGPL-3.0-or-later）。当前快照 v0.2.28（2026-12-04T00:09:47Z，main `8d3b478fc`，2026-12-05 核）；上一档是 v0.2.21（2026-11-16T02:41:51Z，main `338854e79`）。桌宠与形象包代码在 packages/cortico-world-desktop-pet。(_PROFILE-DRAFT §8.4)(cortico-notes.md §1、§6)
 - 官方参考 World：github.com/Pal-AI-Lab/cortico-world-vtuber（AGPL-3.0-or-later，main `e45570383` @2026-11-04）。它是「官方公开完整可读的 world 实现」之一，org 下 cortico-world-* 公开仓共 5 个（vtuber、cua、desktop-pet、coocowork、qqbot，2026-11-16 `gh api` 实跑）。可以抄它的写法，别抄它的契约档位：它钉 api 5，见 2.6 的活标本那条。(cortico-notes.md §1)
 - 索引仓：github.com/Pal-AI-Lab/cortico-extensions。定位逐字「这里只放官方维护的分类、认证与覆盖项」；扩展本体仍发 npm。(18-index-protocols §2, README.md:3-4)
 - 升级文档：`UPGRADING_URL` 指 github.com/Pal-AI-Lab/Cortico/blob/main/docs/upgrading.md。(06-gate-scripts §5)
 - 兼容等级页：github.com/Pal-AI-Lab/Cortico/blob/main/docs/world-compatibility.md。它是「别的框架要挂 Cortico World 得做到哪一级」的成文靶子，本团 4.10 就按它写。同目录另有 `deployment.md`（含磁盘迁移一节）、`extensions.md`、`providers.md`、`sessions.md`、`runs.md`、`runtimes.md`、`webui.md`、`windows.md`、`configuration.md`、`environment-variables.md`、`personas.md`、`development.md`，再加 `upgrading.md` 与 `worlds.md`，
-  共 15 页。复算口径：`git ls-files docs/*.md | wc -l` 在 `9569f55` 上得 15（2026-11-17 实数）。
+  共 15 页。复算口径：`git ls-files docs/*.md | wc -l` 在 `9569f55` 上得 15（2026-11-17 实数）；2026-12-05 在 `ff80a1be` 上用 `git ls-tree` 复算仍是 15，页名没变。
   以前写「共十二页」是漏了这两页——0.2.16 新增的事件 `ts` 规范恰好就写在 `docs/worlds.md`，
   契约档位的迁移说明在 `docs/upgrading.md`。以前本文件只引其中四页。
 - 官方中文指南站：coo.palailab.org/guide/。19 号报告已于 2026-11-15 逐页取证，内容以 19 为准。该域只能走 `mcp__anysearch__extract`，WebFetch 对 coo.palailab.org 被拦。站点改版需重跑 19。(19-guide-site 全文)
@@ -951,7 +952,7 @@ curl -s http://127.0.0.1:17788/api/extensions
 
 ### 10.2 figure.json 字段与错误码
 
-- 一手源 `packages/cortico-world-desktop-pet/src/packs.ts`：定义 `readManifest` 在 :297，返回错误字符串就走整包拒载 `loaded: false` 在 :391，软问题进 `skipped` 清单、包照载在 :394。读于 Coopanion main 8829fd4f，2026-11-15。旧记的那一行落在一个孤立的右花括号上，已作废。错误码消息键共 41 个 = 33 硬拒 + 7 软丢弃 + 1 目录级 `idTaken` `[FACT]`。2026-11-16 全文件复算：表在 `packages/cortico-world-desktop-pet/src/i18n/zh.ts:118` 的 `packs` 段，41 个键全有调用点；`skipped.push` 覆盖 7 个键（unknownKind、unknownNeed、badWalk、soundType、soundKind、soundMissing、soundRepeat），目录级 1 个，其余 33 个走硬拒返回。读于 Coopanion main 8829fd4，方法 = 枚举 `t.<键>` 调用点按时用 skipped.push 判定。(12-figure-manifest §1、§3、§6)
+- 一手源 `packages/cortico-world-desktop-pet/src/packs.ts`：定义 `readManifest` 在 :325，返回错误字符串就走整包拒载 `loaded: false` 在 :423，软问题进 `skipped` 清单、包照载在 :426。读于 Coopanion main 8829fd4f，2026-11-15；行号 2026-12-05 对 8d3b478f 复核。旧记的那一行落在一个孤立的右花括号上，已作废。错误码消息键在 8829fd4f 时共 41 个 = 33 硬拒 + 7 软丢弃 + 1 目录级 `idTaken` `[FACT]`；2026-12-05 对 8d3b478f 复算是 43 个 = 35 硬拒 + 7 软丢弃 + 1 目录级，多出的两个硬拒键是 `partsNotArray` 与 `badPart` `[FACT]`。2026-11-16 全文件复算：表在 `packages/cortico-world-desktop-pet/src/i18n/zh.ts:131` 的 `packs` 段，41 个键全有调用点；`skipped.push` 覆盖 7 个键（unknownKind、unknownNeed、badWalk、soundType、soundKind、soundMissing、soundRepeat），目录级 1 个，其余 33 个走硬拒返回。读于 Coopanion main 8829fd4，方法 = 枚举 `t.<键>` 调用点按时用 skipped.push 判定。(12-figure-manifest §1、§3、§6)
 - 必填（错一个值 = 整包拒载）：figure.json 存在（`noManifest`）、JSON 合法（`badJson`）、`manifest`/`api` 须整数、`id` 过 `ID`（`badId`；`id==='coo'` 且非内置 = 错）、`name`/`about` 各至少一个非空 trim 串（`noName`/`noAbout`）、`entry`/`export`（`badEntry`）、`vocab` 实为必填数组（`vocabNotArray`）。(12-figure-manifest §3)
 - 正则逐字：`ID = /^[a-z0-9][a-z0-9-]{0,31}$/`；`OPTION_ID = /^[a-z0-9]{1,24}$/`（轴选项禁 `-`，因 `skin.scheme` 用 `-` 连选项 id）；`SOUND_NAME = /^[a-z][a-zA-Z0-9-]{0,31}$/`；`PARAM_ID = /^[a-z][a-zA-Z0-9]{0,23}$/`；`HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i`；`NAME_BREAK = /[,，、\s【】<>＜＞]/`；vocab 名 ≤32（`INLINE_TAG_MAX`）。(12-figure-manifest §2、§5)(14-figure-dress-skin §4)
 - 路径守卫 `inside()`：空串、以 `/` 开头、含 `..` 段、协议前缀 `^[a-z]+:/i`、含 `<>`、双引号或控制字符（`\x00-\x1f`），都拒。冒号不在字符类 `[<>"\x00-\x1f]` 里，只被协议前缀拦。(12-figure-manifest §2)
@@ -972,8 +973,8 @@ curl -s http://127.0.0.1:17788/api/extensions
 
 ### 10.4 工厂契约
 
-- 帧收到 `init` 后执行 `import(entry)[export]`。调用式逐字（packages/cortico-world-desktop-pet/web/figure-frame.js:11-12、:92-97）：`factory(base, { model, scheme, kit, loadImage, asset, host })`。`base` 是 entry 文件自身 URL；`asset: (p) => new URL(p, base)`；工厂 await 后得 body。(13-figure-runtime §2、§4)
-- 必填方法只有三个（packages/cortico-world-desktop-pet/web/figure-frame.js:97）：`step`、`layout`、`do`。缺失在帧里 throw，转成一次 `error` 出站消息后 `dead`。文档同义句逐字：`Only \`step\`, \`layout\` and \`do\` are required.`。其余成员（`resize`、`walk`、`move`、`pointer`、`talk`、`setScheme`、`dispose` 等）全可选，帧内用 `?.` 调。(13-figure-runtime §2)
+- 帧收到 `init` 后执行 `import(entry)[export]`。调用式逐字（packages/cortico-world-desktop-pet/web/figure-frame.js:11-12、:94-102）：`factory(base, { model, scheme, kit, loadImage, asset, host })`。`base` 是 entry 文件自身 URL；`asset: (p) => new URL(p, base)`；工厂 await 后得 body。(13-figure-runtime §2、§4)
+- 必填方法只有三个（packages/cortico-world-desktop-pet/web/figure-frame.js:103）：`step`、`layout`、`do`。缺失在帧里 throw，转成一次 `error` 出站消息后 `dead`。文档同义句逐字：`Only \`step\`, \`layout\` and \`do\` are required.`。其余成员（`resize`、`walk`、`move`、`pointer`、`talk`、`setScheme`、`dispose` 等）全可选，帧内用 `?.` 调。(13-figure-runtime §2)
 - host 成员：`root`、`bounds()`、`emit(kind, detail)`、`sound(name, kind, ...args)`、`start { x, y, facing, enter, skin }`。`start.enter: 'drop'` 表示从上方落下。(13-figure-runtime §3)
 - 出站 `ready { z, words }`；事件 kinds：`arrived`/`interrupted`（被拎起时 by 为 `drag`）、`done { word }`、`touch`（poke|pet|grab|drop|throw|crash）、`mode`。(13-figure-runtime §4)
 - kit 路线：`createBody(host, opts)` 就是 api 2 契约盖在 `createPet` 上；`opts.figure` 必填。(13-figure-runtime §2)
@@ -1000,7 +1001,7 @@ curl -s http://127.0.0.1:17788/api/extensions
 
 ### 10.6 就绪、回落、导入、卸载
 
-- `READY_MS = 20_000`（packages/cortico-world-desktop-pet/web/body-host.js:23）：20 秒没出首帧判包坏。ready 前 reject 返回的 promise；ready 后走 `onError?.(err)`。帧错误 message 截 300。(13-figure-runtime §8、§9)
+- `READY_MS = 20_000`（packages/cortico-world-desktop-pet/web/body-host.js:25）：20 秒没出首帧判包坏。ready 前 reject 返回的 promise；ready 后走 `onError?.(err)`。帧错误 message 截 300。(13-figure-runtime §8、§9)
 - 失败回落内置 coo；coo 本身跑不起来时无可展示。包目录消失：`packFor` 回落 coo。加载期间 skin 又变：`swapBody` dispose 新 body。(13-figure-runtime §8)(14-figure-dress-skin §6)
 - 导入两入口：zip（content-type `application/zip`，服务端 unzipSync）与文件夹（`application/x-figure-files`，每文件 = uint32 LE 路径字节长 + UTF-8 路径 + uint32 LE 内容长 + 内容）。content-type 两类都不是 → 415；解不开/读不出 → 400。cancel 恒 200。(15-figure-import §1)
 - 导入正文无字节上限；`IMPORT_LARGE = 128 * 1024 * 1024` 只是页面提示阈值（注释逐字：`The largest pack shipped, the whale, is 12 MB.`）。缩略图 `THUMB_MAX = 1024 * 1024`，超过整个不内联。(15-figure-import §1、§7)
@@ -1053,24 +1054,24 @@ curl -s http://127.0.0.1:17788/api/extensions
 四个可见面：
 
 1. 状态接口。**这条路由不在控制台端口上**，先记这个坑：2026-11-17 对真宿主（0.2.21，控制台 17788）实跑，`GET /api/figures/status` 返回 Express 的 HTML `Cannot GET /api/figures/status`，而 `GET /api/status`、`/api/run/lifecycle`、`/api/extensions` 同一端口都是 200 JSON。原因是这条路由属于桌宠 World 自己起的那个 HTTP 服务（同文件 `start()` 里 `base = opts.port()`，按 base 起最多试 5 个候选），跟框架 WebUI 不是同一个监听端口。排查时的判据：回 JSON 的是框架路由，回 `Cannot GET` HTML 的是打错了服务器，不代表形象包坏了。该服务在桌宠自己的配置里给默认端口，本会话从安装副本读到那个键的默认值并按此打通：`GET http://127.0.0.1:7797/api/figures/status` 回 200，响应是 `importable`、`large`、`depth`、`problems` 四个顶层键（本机当时 problems 为空数组）。端口可能被顺延（同文件按 base 起最多试五个候选），所以判定顺序是：先按默认端口试，不通再从 core.log 与端口段里找，别把默认值当恒定值。路由 `path === '/api/figures/status'` 在 `packages/cortico-world-desktop-pet/src/server.ts:321`，2026-11-15 就在。同一文件 `:324` 逐字 `problems: (this.opts.packProblems?.() ?? []).filter(...)`，`packProblems` 那一次调用把运行失败并进来。三个后果：只有 `loaded: false` 的条目对外露出，「包有一部分没用上」那类扫描问题在这里看不见；`dir` 走 `basename`，不是全路径；problems 的条目形状就 `{dir, reason}` 两个键。别把条目形状当成整个响应：整个响应另有 `importable`、`large`（导入体积上限，本机读到 134217728）、`depth`（目录深度上限 3）三个顶层键，2026-11-17 真机实测。
-2. 模型侧事件与聊天页。`packages/cortico-world-desktop-pet/src/world.ts:652` 用 `this.push` 发一条 `desktop-pet.figure`，档位 flush，`meta.figure` 为 `{ kind: 'failed', name, reason }`。给模型看的那句在 `packages/cortico-world-desktop-pet/src/model-text.ts:67`（zh）与 `:211`（en），两个键都叫 `figureFailed`。聊天页对应行是 `figureWhy`，写在 Coopanion 根的 `console/features/chat/index.ts`（这路径探针不收，见下面「覆盖边界」）。
-3. 日志。`packages/cortico-world-desktop-pet/src/world.ts:646` 那条 `this.log?.warn` 打「形象包 <id> 没能显示:<reason>」。warn 走 `console.warn`，在 `src/core/util.ts:325` 判级别；stdout 门槛在 `src/core/config.ts:118` 的 `logging` 默认 `info`。两条都在 Cortico，探针核得到。宿主 launcher 把 core 输出写进 `<logDir>/core.log`，超过 `LOG_ROTATE_BYTES` 改名 `core.old.log`，那段在 Coopanion 根的 `app/core-host.cjs:89`（探针不收）。框架另在 `src/core/core.ts:141` 用 `Runlog` 写 `runs/<run>/log.jsonl`。`<logDir>` 的实值本会话读到了：`<HOST>/data/logs/`，里面两份文件——core.log 与 updater.log。core.log 的行形状是「[时:分:秒.毫秒] LEVEL 区域: 正文」，例如 `INFO  worlds.desktop-pet: 桌宠页面已连接`；带 data 的条目会把字段展开成多行，本会话在里面见过 sinceFirstReportMs 这类实测毫秒字段。updater.log 属自动更新器，与形象包无关，但查「版本从哪来、到哪去」有用，见 1.1。
-4. 回落。`packages/cortico-world-desktop-pet/src/world.ts:643` 记 `figureFailed = id`，`:647`  coo 本体失败时记 `bodyMissing`，`:554` 那句 `packFor` 在当前皮肤正是失败那个包时回落 COO。这与 10.6 的「失败回落内置 coo」是同一条代码路径，现在有了行号。
+2. 模型侧事件与聊天页。`packages/cortico-world-desktop-pet/src/world.ts:715` 用 `this.push` 发一条 `desktop-pet.figure`，档位 flush，`meta.figure` 为 `{ kind: 'failed', name, reason }`。给模型看的那句在 `packages/cortico-world-desktop-pet/src/model-text.ts:75`（zh）与 `:228`（en），两个键都叫 `figureFailed`。聊天页对应行是 `figureWhy`，写在 Coopanion 根的 `console/features/chat/index.ts`（这路径探针不收，见下面「覆盖边界」）。
+3. 日志。`packages/cortico-world-desktop-pet/src/world.ts:709` 那条 `this.log?.warn` 打「形象包 <id> 没能显示:<reason>」。warn 走 `console.warn`，在 `src/core/util.ts:340` 判级别；stdout 门槛在 `src/core/config.ts:118` 的 `logging` 默认 `info`。两条都在 Cortico，探针核得到。宿主 launcher 把 core 输出写进 `<logDir>/core.log`，超过 `LOG_ROTATE_BYTES` 改名 `core.old.log`，那段在 Coopanion 根的 `app/core-host.cjs:89`（探针不收）。框架另在 `src/core/core.ts:142` 用 `Runlog` 写 `runs/<run>/log.jsonl`。`<logDir>` 的实值本会话读到了：`<HOST>/data/logs/`，里面两份文件——core.log 与 updater.log。core.log 的行形状是「[时:分:秒.毫秒] LEVEL 区域: 正文」，例如 `INFO  worlds.desktop-pet: 桌宠页面已连接`；带 data 的条目会把字段展开成多行，本会话在里面见过 sinceFirstReportMs 这类实测毫秒字段。updater.log 属自动更新器，与形象包无关，但查「版本从哪来、到哪去」有用，见 1.1。
+4. 回落。`packages/cortico-world-desktop-pet/src/world.ts:706` 记 `figureFailed = id`，`:710`  coo 本体失败时记 `bodyMissing`，`:617` 那句 `packFor` 在当前皮肤正是失败那个包时回落 COO。这与 10.6 的「失败回落内置 coo」是同一条代码路径，现在有了行号。
 
 归因口径三条，dev 与 sandbox 照此写：
 
-- 失败原因是截断的自由文本，没有错误码枚举，也没有稳定可匹配的 id。帧侧那句 `String(err?.message ?? err).slice(0, 300)` 在 `packages/cortico-world-desktop-pet/web/figure-frame.js:58`，所以帧侧报上来的原因最长三百字符。
-- World 侧再截一刀：`msg.reason.slice(0, 200)` 那段在 `packages/cortico-world-desktop-pet/src/world.ts:644`，最长两百字符。不是字符串时兜底 `reasonUnknown`。
-- 兜底文案的两本表在 `packages/cortico-world-desktop-pet/src/model-text.ts:68`（zh 的「原因不明」）与同文件 `:212`（en 的 reason unknown）。两侧长度不同，同一条错在页面与接口里可以不一样长，这不是 bug。
-- 稳定匹配按 `[figure]` 前缀与括号里的 reason 段配，别按界面语言配句子。给模型看的文本只有 zh 与 en 两本，那句 `export const MODEL_TEXT ... = { zh, en }` 在 `packages/cortico-world-desktop-pet/src/model-text.ts:325`。i18n 目录那十一份语言表是页面 UI 文案，不在这条链上。工单草稿写的「按 i18n 句式配十一种译文」把两层混了，作废。
-- 运行失败是内存态：`packages/cortico-world-desktop-pet/src/world.ts:514` 的 `runFailures` 是个 Map，`:546` 的 `packProblemsNow` 每次现拼，显示成功就在 `:664` 删掉，World 重启即清空。排障顺序因此是先抓 figures 状态接口再谈重启；重启之后接口里就读不到那一条了。
+- 失败原因是截断的自由文本，没有错误码枚举，也没有稳定可匹配的 id。帧侧那句 `String(err?.message ?? err).slice(0, 300)` 在 `packages/cortico-world-desktop-pet/web/figure-frame.js:64`，所以帧侧报上来的原因最长三百字符。
+- World 侧再截一刀：`msg.reason.slice(0, 200)` 那段在 `packages/cortico-world-desktop-pet/src/world.ts:707`，最长两百字符。不是字符串时兜底 `reasonUnknown`。
+- 兜底文案的两本表在 `packages/cortico-world-desktop-pet/src/model-text.ts:76`（zh 的「原因不明」）与同文件 `:229`（en 的 reason unknown）。两侧长度不同，同一条错在页面与接口里可以不一样长，这不是 bug。
+- 稳定匹配按 `[figure]` 前缀与括号里的 reason 段配，别按界面语言配句子。给模型看的文本只有 zh 与 en 两本，那句 `export const MODEL_TEXT ... = { zh, en }` 在 `packages/cortico-world-desktop-pet/src/model-text.ts:347`。i18n 目录那十一份语言表是页面 UI 文案，不在这条链上。工单草稿写的「按 i18n 句式配十一种译文」把两层混了，作废。
+- 运行失败是内存态：`packages/cortico-world-desktop-pet/src/world.ts:577` 的 `runFailures` 是个 Map，`:609` 的 `packProblemsNow` 每次现拼，显示成功就在 `:727` 删掉，World 重启即清空。排障顺序因此是先抓 figures 状态接口再谈重启；重启之后接口里就读不到那一条了。
 
 配套的两个新开关与右键菜单：
 
-- `window.overTaskbar` 与 `window.hideFromCapture` 的类型声明在 `packages/cortico-world-desktop-pet/src/config.ts:202` 与同文件 `:204`。两项的缺省值在同一文件的 `window` 那行，即 `:301`：前者默认开，后者默认关。schema 注册在同文件 `:372` 与 `:373`，`'x-hot': true` 就写在那两行里，所以改完即生效不用重启。
-- 这两个键只在 Windows 上注册：那句 `process.platform === 'win32'` 的判断在 `packages/cortico-world-desktop-pet/src/config.ts:369`。控制台侧的对应两行在宿主没回布尔值时保持隐藏，赋值 `hidden = false` 的写法在 Coopanion 根的 `console/features/pet/index.ts` 第七百零五行一带（这路径探针不收，见上面「覆盖边界」）。所以非 win32 上看不到开关不是缺功能。[未实机]
-- 开关含义的官方文案：`packages/cortico-world-desktop-pet/src/i18n/zh.ts:269` 是 overTaskbar 那条，逐字「开着时桌宠窗口向下盖住屏幕底部的任务栏，形象绘制在地面以下的部分（坐下时垂下的腿）显示在任务栏上；关着时窗口到任务栏上沿为止」。同文件 `:270` 是 hideFromCapture 那条，逐字「开着时 Coo 不出现在截图、录屏、直播和 Coo 自己的截屏里。开着时 NVIDIA 即时重放的桌面捕获可能无法开启」。后者那句 NVIDIA 的风险是官方文案自带的提醒，出处是用户报告 #728，本仓未复现。
-- 右键菜单只列选中的悬停按钮加运行控制：扩展与形象包都不能往菜单里挂入口。上限常量 `MAX_HOVER_BUTTONS = 6` 在 `packages/cortico-world-desktop-pet/src/config.ts:19`，九个固定动作在那行的 `PET_ACTIONS` 里。缺省串 `hoverButtons: 'chat,voice'` 在同文件 `:310`。
+- `window.overTaskbar` 与 `window.hideFromCapture` 的类型声明在 `packages/cortico-world-desktop-pet/src/config.ts:214` 与同文件 `:216`。两项的缺省值在同一文件的 `window` 那行，即 `:342`：前者默认开，后者默认关。schema 注册在同文件 `:423` 与 `:424`，`'x-hot': true` 就写在那两行里，所以改完即生效不用重启。
+- 这两个键只在 Windows 上注册：那句 `process.platform === 'win32'` 的判断在 `packages/cortico-world-desktop-pet/src/config.ts:418`。控制台侧的对应两行在宿主没回布尔值时保持隐藏，赋值 `hidden = false` 的写法在 Coopanion 根的 `console/features/pet/index.ts` 第七百零五行一带（这路径探针不收，见上面「覆盖边界」）。所以非 win32 上看不到开关不是缺功能。[未实机]
+- 开关含义的官方文案：`packages/cortico-world-desktop-pet/src/i18n/zh.ts:289` 是 overTaskbar 那条，逐字「开着时桌宠窗口向下盖住屏幕底部的任务栏，形象绘制在地面以下的部分（坐下时垂下的腿）显示在任务栏上；关着时窗口到任务栏上沿为止」。同文件 `:290` 是 hideFromCapture 那条，逐字「开着时 Coo 不出现在截图、录屏、直播和 Coo 自己的截屏里。开着时 NVIDIA 即时重放的桌面捕获可能无法开启」。后者那句 NVIDIA 的风险是官方文案自带的提醒，出处是用户报告 #728，本仓未复现。
+- 右键菜单只列选中的悬停按钮加运行控制：扩展与形象包都不能往菜单里挂入口。上限常量 `MAX_HOVER_BUTTONS = 6` 在 `packages/cortico-world-desktop-pet/src/config.ts:19`，固定动作在 `PET_ACTIONS` 里，列表在同文件 :16，2026-12-05 对 8d3b478f 核是十二个（旧记九个）。缺省串 `hoverButtons: 'chat,voice'` 在同文件 `:351`。
 - 悬停按钮的工具面描述逐字写着 `your right-click menu shows the same ones, beside the settings, pause and quit the app provides`，那行在 `packages/cortico-world-desktop-pet/src/tools.ts:73`。它与 describe.json 里 hoverButtons 那块的 description 逐字相同，`maxItems` 与 enum 也一致（对照见未核验汇总第 17 条，已结案）。(Coopanion main 338854e，2026-11-16 实读，改动来自 ae90b168)
 
 覆盖边界，用本节前先读：⓪ 探针只核三个上游（Cortico、Coopanion、cortico-extensions），按前缀路由。所以三类引用它核不到，本会话靠 `git show` 与逐文件读核过：一，`console/features/**` 与 `app/*.cjs`（在 Coopanion 根，前缀不在路由表）；二，cortico-world-vtuber 那个仓（根本不在探针的三个上游里，本节的引用一律写裸文件名，如 `world.ts:1510`）；三，`src/i18n/` 这种目录级写法。这三类要机器核，得先给探针加第四个上游与前缀路由，那是改工具，不是改文档。
@@ -1079,15 +1080,19 @@ curl -s http://127.0.0.1:17788/api/extensions
 
 每条探针锚定一个「破坏性变更会删/改的文件、符号或端点」，不用标题搜索类模糊信号。锚在 → 对应章节有效；锚消失 → 按上游新 main 重核后才准用，重核不了标 [未核验]。P1–P9 全部命令已于 2026-11-15 逐条重跑，输出与记录值一致；2026-11-16 另重跑 P1 上游对偶、P7、P8、P9 四条（上游 HEAD 与 release 通道那四条），P1 到 P6 本轮第一次对**真安装**跑过（2026-11-17，本机 0.2.21）：P1 档位行 world 6 / provider 6 / bot 7 在位，且内置副本的 manifest.ts 哈希 `7ab5a6f06dd81ff8233b71a4f5ecd53b4fc5a441` 与上游 main 该文件逐字节相同；P2 命中 19 与 157 两处；P3 命中 498 与 516，rollback 全树仍只有 1 处；P4 命中 198，值 `external_event_frame`；P5 四个常量在 `node_modules/cortico-world-desktop-pet/src/packs.ts:39-42`，值全为 2；P6 的过渡层文件在位。其余五条本轮未重跑，其记录值仍是它各自那次的时点。2026-11-17 又跑一次 P7 与 P9：索引仓两步走到 `335a26f27`，Coopanion 的 main 也前进了一步（`a539fbf6a`），五个数见 P9 那条。宿主副本前缀 `H` 是占位符，指向宿主安装目录下的 `resources/app/build/cortico`，跑前替换成你本机的位置。本机装了宿主，但路径在 E 盘的用户目录下，不在 C 盘的 `%LOCALAPPDATA%`。所以下次别用拼出来的常量路径判「装没装」：先用 tasklist 找到进程名，再取该进程的 Path，那个才是真实的 `H` 根。本会话就栽过一次，把「查错盘」当成「没装」，连带让好几条探针在本机明明可以跑的情况下被标成了做不到。
 
-- **P1 契约档位（决定第 2、7、9A 节）**：`sed -n '23,27p' "$H/src/extensions/manifest.ts"` 应为 `{ world: 6, provider: 6, bot: 7 }`。锚 src/extensions/manifest.ts:23（EXTENSION_API_VERSIONS）。实测通过 2026-11-15。(06-gate-scripts §5) 上游对偶：该文件 GitHub main blob sha = `7ab5a6f06dd81ff8233b71a4f5ecd53b4fc5a441`，与快照 `git hash-object` 一致，即本机副本与上游 main 无漂移。(转引 _PROFILE-DRAFT §⓪ P1)
-- **P2 describe 缺省名与硬失败文案（决定 7.1、9A3）**：`grep -n "DEFAULT_DESCRIBE_FILE = \|has no cortico.describe" "$H/src/extensions/describe-export.ts"` 应命中 src/extensions/describe-export.ts:19 与 src/extensions/describe-export.ts:157。第二条消失 → 「坏路径在 check 里等同缺席、缺席是硬失败」需重核。实测通过 2026-11-15。(转引 _PROFILE-DRAFT §⓪ P2)
-- **P3 安装事务口径（决定 1.4、7.1 层 3）**：`grep -n "LENIENT_BUILDS = \|UNDECIDED_BUILD = " "$H/src/extensions.ts"` 应命中 src/extensions.ts:498 与 src/extensions.ts:516；`grep -rn rollback "$H/src" --include=*.ts | wc -l` 应为 1（src/extensions.ts:1189 的 close() 注释）。数变 → 回滚结论重核。实测通过 2026-11-15。(转引 _PROFILE-DRAFT §⓪ P3)
-- **P4 Core 保留帧名（决定 9A7）**：`grep -n "EXTERNAL_EVENT_FRAME = " "$H/src/core/loop.ts"` 应命中 src/core/loop.ts:198，值 `external_event_frame`。实测通过 2026-11-15。(转引 _PROFILE-DRAFT §⓪ P4)
-- **P5 形象包两套版本号（决定第 10 章）**：grep 四个常量名 `MANIFEST_VERSION`、`FIGURE_API`、`MANIFEST_OLDEST`、`FIGURE_API_OLDEST`，应命中 packages/cortico-world-desktop-pet/src/packs.ts:39、40、41、42 全为 2。任一升位 → 第 10 章按新 main 重核。实测通过 2026-11-17。(转引 _PROFILE-DRAFT §⓪ P5)
-- **P6 上一版过渡层（决定 9A2 的失效预告）**：`ls "$H/src/extensions/previous-contract.ts"`。文件在 → api 5/5/6 仍是「warning + check 拒」；文件消失 = 过渡层已删 → api 5/5/6 变直接拒载，9A2 重写。实测通过 2026-11-15。(06-gate-scripts §5)
-- **P7 上游五仓 HEAD（整体新鲜度）**：`gh api repos/Pal-AI-Lab/<仓>/commits/main --jq '.sha + " " + .commit.committer.date'` 逐仓，仓名取 Cortico、Coopanion、cortico-extensions、Cortina、cortico-world-vtuber。规则：第 8.4 节每列一个 git 源，这里的 for 列表就要有一个名字，漏一个就等于宣称「核过」而实际没核。读于 2026-11-15：Cortico `83623831133a01679db5b5459eea7d11be590988`（2026-11-12T20:02:14Z，快照锚点未动）；Coopanion `8829fd4fd0916f2c65f824daa63e503eff042b8a`（2026-11-14T02:53:32Z，未动）；Cortina `244b2d05d380d7ae93d980ec143a432aff51b00a`（2026-10-22T05:06:03Z，未动）；cortico-extensions 已到 `3e02384adfb28808962511be98c2cde3c3d933dc`（2026-11-15T05:33:55Z），比第 8 节快照新一次同步。2026-11-16 复跑：Cortico `9569f5520bbd09100e151160f16598f33e3f4862`（02:28:21Z）、Coopanion `338854e795c84dc0ff29112ed3a9f252b72c81bf`（02:37:22Z）、cortico-extensions `a4d41ea84184e33ce9879b8a805eb67c99666030`（08:58:52Z）、Cortina `244b2d05d` 未动、cortico-world-vtuber `e4557038377c94f3e614496d050fa3fd8775962b`（2026-11-04T19:42:07Z）。2026-11-17 复核：四个平台仓的 main 仍未动，cortico-extensions 已到 `245d611649bcab644967a8a6ee1342e5bba7f371`（2026-11-16T17:31:06Z）。sha 变 → 对应章节重核；探针无结果（网络或仓名变）→ 直接标 [未核验]。(转引 _PROFILE-DRAFT §⓪ P7)
-- **P8 Release 通道（宿主是否换新内置内核）**：`gh api repos/Pal-AI-Lab/Cortico/releases/latest` 读得 v0.2.15（2026-11-12T20:02:18Z）；Coopanion 读得 v0.2.20（2026-11-12T20:41:57Z）。2026-11-15 重跑仍为这两值。2026-11-16 重跑变为 `v0.2.16`（2026-11-16T02:28:34Z）与 `v0.2.21`（2026-11-16T02:41:51Z），条款触发一次：第 7 节端口与内置裁剪清单、契约档位一并重核，档位仍是 6/6/7（`src/extensions/manifest.ts:23-27` 的 `EXTENSION_API_VERSIONS` 这个 blob 与 0.2.15 同一版，`7ab5a6f06dd81ff8233b71a4f5ecd53b4fc5a441`），新读的宿主侧变化登在 10.9。出现更新的 Coopanion release → 同样一并重核。(转引 _PROFILE-DRAFT §⓪ P8)
-- **P9 快照哈希复核（第 8 节全部分母）**：重跑 `python -I <SURVEY>/tools/c01_api_drift.py <快照根>` 与 `python -I <SURVEY>/tools/c06_publish_hygiene.py <快照根>`，评论口径另跑 `c05_comments.py <同目录>`。按 `f6d6ef5` 快照应得 catalog 353、describe 313、changelog 284、assets 141、comments 104 五项，2026-11-15 逐项一致。2026-11-16 把同一对脚本指向 `a4d41ea` 的解包目录重跑，得 367、326、294、152、104（评论实存 404 条），kind 分布 world 347 / bot 11 / provider 9。同日午后用 `1040eb169` 的全新克隆第三次跑，得 368、327、295、153、104（仍 404 条），kind world 348 / bot 11 / provider 9，348+11+9=368 自洽。三套都是实测值，引用时须说明用哪个 sha。c06 的次要项现在也实测过：`1040eb169` 上 icon 齐 153 / 缺 215（41.6% / 58.4%）、`os` 声明 103 / 缺 265（28.0% / 72.0%）、changelog 缺 73、有 CHANGELOG 但当前版本无 `## <版本>` 段 15 包（`a4d41ea` 时点是 14，多出一个）。以前这些写的是 353 时点的 140/213、100/253、69，属未复算转引，现已换掉。数字变 = 快照与引用时点分叉，第 8 节按新快照重算；该仓按小时 sync，所以这条探针隔天读就得重跑。2026-11-17 在同一对脚本上第五次跑（快照 `245d61164`，全新浅克隆）：catalog 373、记录文件 373、describe 332、changelog 300（80.4%）、assets 153、comments 104 个文件实存 405 条，kind 分布 world 353 + bot 11 + provider 9 = 373。那三个 353 是撞数，与历史快照总数无关；引用时必须写清是 kind 还是 catalog。同一天六个脚本都跑在这个 sha 上（c01、c05、c06、c07、c08、c09），所以本节分母统一是 373。工具面与作者面与 Coo 耦合的现值见 4.1、4.2、8.2 的后继条目。(c01 与 c06 与 c05 对 `245d61164` 实测，2026-11-17)
+2026-12-05 复跑记录。本机宿主已是 0.2.28（当前最新 release），P1–P6 对它逐条重跑全部命中：P1 档位行仍是 world 6 / provider 6 / bot 7，内置副本 manifest.ts 的 blob 仍是 `7ab5a6f06dd81ff8233b71a4f5ecd53b4fc5a441`，与上游 main 同版；P2 命中 19 与 157；P3 命中 498 与 516，rollback 计数仍是 1；P4 命在 200 行（原记 198，上游此后在它上方插了两行，探针据此报漂移，已改）；P5 四个常量仍在 `node_modules/cortico-world-desktop-pet/src/packs.ts:39-42`，值全为 2；P6 过渡层文件在位。P7、P8 见各自条目，P9 本轮未重跑。
+
+同一次把全文行号锚点对着两个上游仓的新 main 逐条重核。探针报 11 条漂移；按「每个行号单独核」再过一遍，又查出 25 行探针没报的移位。原因在探针的判据：一条锚只要有任一符号落在任一记录行上就算对得上，`this.push`、`warn`、`status` 这类满文件都有的词会把移位放过去；没带可识别前缀的路径（如 `strings.ts:15`），它的行号还会被算到前一个路径头上。全部移位已改到新位。三处内容随上游变了，已就地改写：10.6 的 `packs` 错误码消息键从 41 个变成 43 个；3.7 的 Gemini 内联预算常量被上游删除；10.9 的 `PET_ACTIONS` 从九个变成十二个。本轮没有重核的：第 7 节端口与内置裁剪清单、P9 的索引仓分母、各条「全仓搜」类结论的搜法本身。
+
+- **P1 契约档位（决定第 2、7、9A 节）**：`sed -n '23,27p' "$H/src/extensions/manifest.ts"` 应为 `{ world: 6, provider: 6, bot: 7 }`。锚 src/extensions/manifest.ts:23（EXTENSION_API_VERSIONS）。实测通过 2026-11-15。(06-gate-scripts §5) 上游对偶：该文件 GitHub main blob sha = `7ab5a6f06dd81ff8233b71a4f5ecd53b4fc5a441`，与快照 `git hash-object` 一致，即本机副本与上游 main 无漂移。2026-12-05 复跑通过：本机宿主 0.2.28 上同为 6/6/7，上游 main 该文件 blob 未变。(转引 _PROFILE-DRAFT §⓪ P1)
+- **P2 describe 缺省名与硬失败文案（决定 7.1、9A3）**：`grep -n "DEFAULT_DESCRIBE_FILE = \|has no cortico.describe" "$H/src/extensions/describe-export.ts"` 应命中 src/extensions/describe-export.ts:19 与 src/extensions/describe-export.ts:157。第二条消失 → 「坏路径在 check 里等同缺席、缺席是硬失败」需重核。实测通过 2026-11-15；2026-12-05 对本机 0.2.28 复跑通过。(转引 _PROFILE-DRAFT §⓪ P2)
+- **P3 安装事务口径（决定 1.4、7.1 层 3）**：`grep -n "LENIENT_BUILDS = \|UNDECIDED_BUILD = " "$H/src/extensions.ts"` 应命中 src/extensions.ts:498 与 src/extensions.ts:516；`grep -rn rollback "$H/src" --include=*.ts | wc -l` 应为 1（src/extensions.ts:1189 的 close() 注释）。数变 → 回滚结论重核。实测通过 2026-11-15。2026-12-05 复跑：两条命中行未变，本机 0.2.28 上 rollback 计数仍是 1；GitHub 代码搜索不分大小写，会多报 minecraft 的 `FightRollback`，本条命令区分大小写，不受它影响。(转引 _PROFILE-DRAFT §⓪ P3)
+- **P4 Core 保留帧名（决定 9A7）**：`grep -n "EXTERNAL_EVENT_FRAME = " "$H/src/core/loop.ts"` 应命中 src/core/loop.ts:200，值 `external_event_frame`。实测通过 2026-12-05，本机 0.2.28 与上游 main ff80a1be 同为 200；2026-11-15 那次记的是 198。(转引 _PROFILE-DRAFT §⓪ P4)
+- **P5 形象包两套版本号（决定第 10 章）**：grep 四个常量名 `MANIFEST_VERSION`、`FIGURE_API`、`MANIFEST_OLDEST`、`FIGURE_API_OLDEST`，应命中 packages/cortico-world-desktop-pet/src/packs.ts:39、40、41、42 全为 2。任一升位 → 第 10 章按新 main 重核。实测通过 2026-11-17；2026-12-05 对本机 0.2.28 复跑通过。(转引 _PROFILE-DRAFT §⓪ P5)
+- **P6 上一版过渡层（决定 9A2 的失效预告）**：`ls "$H/src/extensions/previous-contract.ts"`。文件在 → api 5/5/6 仍是「warning + check 拒」；文件消失 = 过渡层已删 → api 5/5/6 变直接拒载，9A2 重写。实测通过 2026-11-15；2026-12-05 对本机 0.2.28 复跑，文件仍在。(06-gate-scripts §5)
+- **P7 上游五仓 HEAD（整体新鲜度）**：`gh api repos/Pal-AI-Lab/<仓>/commits/main --jq '.sha + " " + .commit.committer.date'` 逐仓，仓名取 Cortico、Coopanion、cortico-extensions、Cortina、cortico-world-vtuber。规则：第 8.4 节每列一个 git 源，这里的 for 列表就要有一个名字，漏一个就等于宣称「核过」而实际没核。读于 2026-11-15：Cortico `83623831133a01679db5b5459eea7d11be590988`（2026-11-12T20:02:14Z，快照锚点未动）；Coopanion `8829fd4fd0916f2c65f824daa63e503eff042b8a`（2026-11-14T02:53:32Z，未动）；Cortina `244b2d05d380d7ae93d980ec143a432aff51b00a`（2026-10-22T05:06:03Z，未动）；cortico-extensions 已到 `3e02384adfb28808962511be98c2cde3c3d933dc`（2026-11-15T05:33:55Z），比第 8 节快照新一次同步。2026-11-16 复跑：Cortico `9569f5520bbd09100e151160f16598f33e3f4862`（02:28:21Z）、Coopanion `338854e795c84dc0ff29112ed3a9f252b72c81bf`（02:37:22Z）、cortico-extensions `a4d41ea84184e33ce9879b8a805eb67c99666030`（08:58:52Z）、Cortina `244b2d05d` 未动、cortico-world-vtuber `e4557038377c94f3e614496d050fa3fd8775962b`（2026-11-04T19:42:07Z）。2026-11-17 复核：四个平台仓的 main 仍未动，cortico-extensions 已到 `245d611649bcab644967a8a6ee1342e5bba7f371`（2026-11-16T17:31:06Z）。sha 变 → 对应章节重核；探针无结果（网络或仓名变）→ 直接标 [未核验]。2026-12-05 复跑：Cortico `ff80a1be12f7f4d0c8d7517b075c9b865b623e11`（2026-12-03T23:56:38Z）、Coopanion `8d3b478fcd37d735608e2a9b12a36ce1762636e2`（2026-12-04T00:04:07Z）、cortico-extensions `a206dc60d21749de3c1e1a199471de05fe71c577`（2026-12-04T13:55:27Z）、Cortina `e555de06f5ff14d9757a9a76297faa1b01f46ed3`（2026-11-19T03:34:16Z，前移过）、cortico-world-vtuber `e4557038377c94f3e614496d050fa3fd8775962b` 未动。Cortico 与 Coopanion 都前进过，全文行号锚点已按这两个新 main 逐条重核，见本节开头 2026-12-05 那段。(转引 _PROFILE-DRAFT §⓪ P7)
+- **P8 Release 通道（宿主是否换新内置内核）**：`gh api repos/Pal-AI-Lab/Cortico/releases/latest` 读得 v0.2.15（2026-11-12T20:02:18Z）；Coopanion 读得 v0.2.20（2026-11-12T20:41:57Z）。2026-11-15 重跑仍为这两值。2026-11-16 重跑变为 `v0.2.16`（2026-11-16T02:28:34Z）与 `v0.2.21`（2026-11-16T02:41:51Z），条款触发一次：第 7 节端口与内置裁剪清单、契约档位一并重核，档位仍是 6/6/7（`src/extensions/manifest.ts:23-27` 的 `EXTENSION_API_VERSIONS` 这个 blob 与 0.2.15 同一版，`7ab5a6f06dd81ff8233b71a4f5ecd53b4fc5a441`），新读的宿主侧变化登在 10.9。出现更新的 Coopanion release → 同样一并重核。2026-12-05 重跑变为 `v0.2.21`，发布于 2026-12-03；以及 `v0.2.28`，发布于 2026-12-04，精确时刻记在 cortico-notes.md 的 2026-12-05 那节。条款再次触发：契约档位重核仍是 6/6/7，该文件的 blob 仍是 `7ab5a6f06dd81ff8233b71a4f5ecd53b4fc5a441`；本机宿主已是 0.2.28。第 7 节端口与内置裁剪清单这一半本轮没有重核，按 [未核验] 读。(转引 _PROFILE-DRAFT §⓪ P8)
+- **P9 快照哈希复核（第 8 节全部分母）**：重跑 `python -I <SURVEY>/tools/c01_api_drift.py <快照根>` 与 `python -I <SURVEY>/tools/c06_publish_hygiene.py <快照根>`，评论口径另跑 `c05_comments.py <同目录>`。按 `f6d6ef5` 快照应得 catalog 353、describe 313、changelog 284、assets 141、comments 104 五项，2026-11-15 逐项一致。2026-11-16 把同一对脚本指向 `a4d41ea` 的解包目录重跑，得 367、326、294、152、104（评论实存 404 条），kind 分布 world 347 / bot 11 / provider 9。同日午后用 `1040eb169` 的全新克隆第三次跑，得 368、327、295、153、104（仍 404 条），kind world 348 / bot 11 / provider 9，348+11+9=368 自洽。三套都是实测值，引用时须说明用哪个 sha。c06 的次要项现在也实测过：`1040eb169` 上 icon 齐 153 / 缺 215（41.6% / 58.4%）、`os` 声明 103 / 缺 265（28.0% / 72.0%）、changelog 缺 73、有 CHANGELOG 但当前版本无 `## <版本>` 段 15 包（`a4d41ea` 时点是 14，多出一个）。以前这些写的是 353 时点的 140/213、100/253、69，属未复算转引，现已换掉。数字变 = 快照与引用时点分叉，第 8 节按新快照重算；该仓按小时 sync，所以这条探针隔天读就得重跑。2026-11-17 在同一对脚本上第五次跑（快照 `245d61164`，全新浅克隆）：catalog 373、记录文件 373、describe 332、changelog 300（80.4%）、assets 153、comments 104 个文件实存 405 条，kind 分布 world 353 + bot 11 + provider 9 = 373。那三个 353 是撞数，与历史快照总数无关；引用时必须写清是 kind 还是 catalog。同一天六个脚本都跑在这个 sha 上（c01、c05、c06、c07、c08、c09），所以本节分母统一是 373。工具面与作者面与 Coo 耦合的现值见 4.1、4.2、8.2 的后继条目。2026-12-05 未重跑：本轮只核平台源码锚点，索引仓的分母仍是 2026-11-17 的值，引用第 8 节数字前先按本条重跑。(c01 与 c06 与 c05 对 `245d61164` 实测，2026-11-17)
 
 ## 证据不足与 [未核验] 汇总
 
@@ -1096,7 +1101,7 @@ curl -s http://127.0.0.1:17788/api/extensions
 1. ~~闸脚本真机输出未观测。~~ 已结案（2026-11-17）：在 Cortico `0.2.16` 的检出里 `pnpm install` 之后真跑了两道闸（对象是自带的 world 模板）。`describe:extension` 退 0 并打印写入路径与 `tools 1, events 1, prompts 1`；`check:extension` 退 0，头部打印 `Contracts: world v6 / provider v6 / bot v7` 与逐条 ✓，尾部是 Tags 与 Before publishing 两段。文案没被 tsx 包装层吃掉，行首缩进原样。同一次真跑还实测了降级：这台机器的 Node 取不到 raw.githubusercontent 与 api.github.com（`UNABLE_TO_VERIFY_LEAF_SIGNATURE` 类的证书链问题），check 打一条 `⚠ Tag check skipped: could not read the tag vocabulary` 就继续跑完、failure 记 0，正是 7.1 说的那句「不是零网络、取不到就全程降级」。本机绕法是给 Node 加 `--use-system-ca`。同一轮还对了路由面：宿主在跑时 `GET /api/status`、`/api/run/lifecycle`、`/api/extensions` 都回 200 JSON；`/health`、`/api/health`、`/readyz` 与 GET 方式的 `/api/extensions/check` 全是 404，与 7.2 那节「判定只用真实存在的路由」一致。形象包那条另见 10.9 第一点的端口坑。
 2. ~~上一版契约（api 5/5/6）无活样本。~~ 已结案（2026-11-16）：官方参考 World `cortico-world-vtuber@e455703` 就是一个跑在过渡层上的 api 5 包，见 2.6 的活标本那条。真实运行行为仍只有代码级证据（本轮纪律禁止启动宿主）。(02-ext-manifest §9、§11)
 3. ~~市场里上一版契约包还剩几个不可数。~~ 已结案（2026-11-17，抽样实测）：索引仓确实不落 `cortico.api`，所以绕道 registry 抽 150 个包逐个读，得非当前契约 6/149 = 4.0%，外推约 15 个，其中 world api 5 只有 1 个。方法与两条附带发现见 8.3b。别把「外推约 15 个」当精确数引用。
-4. ~~WorldHost 全接口未逐字段取证。~~ 已结案（2026-11-17，Cortico `0.2.16` 检出逐行读）：那个接口叫 `WorldHost`，定义起于 `src/core/types.ts:687`，共十三个成员：pushEvent、pushDeferred、可选 pushCandidate、store、drainPendingEvents、可选 withdrawPending、可选 promotePending、modelFacts、blob、reportUsage、可选 llmStalls、可选 cognition、log。第二问也有答案了：主机接口里没有任何「调模型」或「发 HTTP」的成员。modelFacts 只读当前模型的能力，reportUsage 只记账，Core 不管 World 自有模型的运行时。所以 World 要自己出访只能用自己的 fetch，且宿主不加限制，见 4.7。
+4. ~~WorldHost 全接口未逐字段取证。~~ 已结案（2026-11-17，Cortico `0.2.16` 检出逐行读；2026-12-05 对 `ff80a1be` 复核，成员仍是十三个）：那个接口叫 `WorldHost`，定义起于 `src/core/types.ts:713`，共十三个成员：pushEvent、pushDeferred、可选 pushCandidate、store、drainPendingEvents、可选 withdrawPending、可选 promotePending、modelFacts、blob、reportUsage、可选 llmStalls、可选 cognition、log。第二问也有答案了：主机接口里没有任何「调模型」或「发 HTTP」的成员。modelFacts 只读当前模型的能力，reportUsage 只记账，Core 不管 World 自有模型的运行时。所以 World 要自己出访只能用自己的 fetch，且宿主不加限制，见 4.7。
 5. ~~「钩子异常处理」无成文禁 throw 清单。~~ 已结案（2026-11-17 逐行读了那份 README 的相关段）：成文规则是逐个钩子各定一条，不是一刀切禁 throw。`stop()` 失败或超时记下来并继续卸载；`onOpening`、`onDelivery`、`onBatchEnd`、`onTurnEnded`、`onIdle` 异常记 warn；`onHandoff` 异常记 error 并改用默认交接策略；其余钩子的异常由调用方处理；读 `webUi()` 失败就省略该 World 的环境段、继续拼前缀；主循环异常退出记一条 event 为 `loop-exit` 的 error 并停定时器，进程不退出，宿主按这个 event 决定是否重启；未捕获的进程异常由启动器接管并走关机流程。审查口径跟着改：看到钩子 throw 不再一律算缺陷，看它落在上面哪一条。
 6. 超时、限流、TTL：部分转成动态实测，关机预算那条卡住了（不结案）。2026-11-17 做的事：起过一个隔离 core 实例（方法见 7.1b），总线暂停默认、World 未激活、单实例锁识别 stalePid 三条都是眼看到的；宿主真机的路由面与形象包状态接口也实测过（10.9）。没做成的那件有原因，不是没试：SIGTERM 走硬退出（子进程 143），CTRL_BREAK 两种发法都以 0xC000013A 在 0.1 秒内结束，分段关机报告没出来，而源码里处理器确实在。细节与复现脚本在 7.1c。所以七段预算与三个宽限毫秒值仍是代码级证据。要拿到动态值有两条路：换 POSIX 信号可用的环境，或者由仓主同意在他正在用的宿主上走一次完整关机。
 7. ~~pnpm add 失败时是否原子回滚未验证。~~ 已结案（2026-11-17，本机 pnpm 12.18 两个夹具实测）：答案分阶段。解析阶段失败（批里有个包的依赖在 registry 上 404）是真原子——依赖目录、包清单的 dependencies、锁文件三者都没动，等于什么都没发生。装完之后的构建脚本阶段失败（本机上是 pnpm 拦下未批准的构建脚本）相反：包已经装好、清单与锁文件都已写入，命令却退非零。所以规则是：别只看退出码判装没装上，要回头看状态。这也修正了 1.4 那句「失败留半成品」——它只描述了其中一种形状。
@@ -1107,12 +1112,14 @@ curl -s http://127.0.0.1:17788/api/extensions
 12. ~~describe 缺席的包四种缺因不可分账。~~ 已分账（2026-11-17，`245d61164` 上 41 个缺席包逐个查 registry）：39 个是作者压根没声明 `cortico.describe`，2 个声明了 `describe.json` 但索引没取到（缺文件、超一兆、坏 JSON 三选一，要下 tarball 才能再分），0 个是 registry 取不到。根因也查清了：扫描器只在「声明了路径却取不到/解析失败」时写 skipped 记录，作者不声明时它静默跳过，所以历史快照里本来就分不出来。后半条（engines/packageManager 与市场包 README 齐备率）仍无留痕，那要 npm 侧逐包取清单才能算，索引仓不存这些字段。
 13. ~~blocked 18 条完整名单不在任何报告里。~~ 已结案（2026-11-17）：名单在 `index.json` 的 `blocked.packages`，18 条全带中英理由，`blocked.publishers` 是空的。逐条与三类归并在 `cortico-notes.md` 3.2 第四条。「同作者两次拉黑会连账号一起封」这句仍只有规则文本，没有实例可证，因为发布者封禁数至今为 0。
 14. ~~评论实存与声明总量的差是否为抓取截断。~~ 已结案（2026-11-17，快照 `245d61164`）：不是截断，是嵌套。`comments[]` 顶层 405 条加 `replies` 里 233 条正好等于各文件声明 `total` 之和 638（逐文件求和验证）。上游写索引的那个脚本就按「一条顶层加它的回复数」累加 total，所以这个定义从落地那天就在。后果：任何拿 398 或 405 当分母的旧比例只覆盖顶层评论，是全量的 63.5%。算术见 `cortico-notes.md` 3.2 第一、二条。
-15. ~~单个部署内 World 数量上限、面板数量上限无记载。~~ 已结案（2026-11-17，Cortico `0.2.16` 检出实测）：这类上限不存在。全仓搜 `MAX` 类常量，与 World 或面板相关的只有常量 `MODULE_LAMP_MAX = 7`（每 World 状态灯七盏），定义在 `src/core/types.ts:845`。代码对「一个 World 都没挂」只打一条 warn，不拦。别在方案里替上游发明上限，也别宣称有；要复查就用同一条搜法，上游加常量很容易。
+15. ~~单个部署内 World 数量上限、面板数量上限无记载。~~ 已结案（2026-11-17，Cortico `0.2.16` 检出实测）：这类上限不存在。全仓搜 `MAX` 类常量，与 World 或面板相关的只有常量 `MODULE_LAMP_MAX = 7`（每 World 状态灯七盏），定义在 `src/core/types.ts:871`，取值仍是 7；这一行 2026-12-05 对 ff80a1be 复核过，全仓搜法没有重跑。代码对「一个 World 都没挂」只打一条 warn，不拦。别在方案里替上游发明上限，也别宣称有；要复查就用同一条搜法，上游加常量很容易。
 16. 形象包侧：0.2.13 那个分界句的出处已查清（v0.2.14 才写出来，0.2.13 自己那份 README 有等效 CSP 约束），见 4.8 第 21 条。帧侧契约原文已整份读完（127 行，出入站消息、必选三方法、来源守卫全在 10.4b）。剩下的两项：装扮页实机渲染未观测（禁止启动宿主）（`:58`，message 截 300，见 10.9），其余帧侧契约原文仍未逐字读；0.2.13 时代那份 README 本机无存；装扮页实机渲染未观测（禁止启动宿主）。(12-figure-manifest §7)(13-figure-runtime 取不到-2、-3)(14-figure-dress-skin 取不到-1)
 17. ~~desktop-pet 的 describe.json 在快照与宿主之间的 `hoverButtons` 文案分叉，哪份对应当前代码未比对。~~ 已结案（2026-11-16）：在 main `338854e` 上逐字比对，`describe.json` 的 hoverButtons 块（enum 9 项、`maxItems: 6`、description 全文）与 `packages/cortico-world-desktop-pet/src/tools.ts:73` 完全一致。判旧副本时以 describe.json 为准即可，两侧现在不必二选一。(11-describe-artifact §6、§8)
 
 ## 修订
 
+- 2026-12-05 收尾：8.4 两个官方源仓的快照语句更新到 Cortico `ff80a1be1`（v0.2.21）与 Coopanion `8d3b478fc`（v0.2.28）；docs 页数在 `ff80a1be` 上复算仍是 15。本仓模板跟到 `ff80a1be`：三份 `package.json` 的 `cortico` 开发依赖钉值 `^0.2.16` → `^0.2.21`，其余 44 件逐字相同；2.5 节那条同步改写，2.7 与第 3 节两条模板事实的锚改到 `@ff80a1be`。
+- 2026-12-05 底座刷新：全部行号锚点对 Cortico main `ff80a1be1`（v0.2.21）与 Coopanion main `8d3b478fc`（v0.2.28）逐条重核，移位的改到新位；探针报 11 条，按行号严核另有 25 行是它报绿的移位。三处内容改写：10.6 的 `packs` 错误码消息键 41 → 43、3.7 的 Gemini 内联预算常量被上游删除、10.9 的 `PET_ACTIONS` 九 → 十二。⓪ 的 P1–P8 补复跑记录，P9 未重跑。逐条移位清单在本仓 AUDIT.md 当日条目。
 - 2026-11-17 第八轮：跑通上游自测，更正一条本团用了两天的说法。本仓原文说「安装事务没有自研回滚层」，这句只对落盘层。装配状态机有补偿：删包失败时保留包目录与已加载实例并把 enabled 恢复原值，运行中的 World 先拒卸载，删除与激活串行化，排队后的卸载被拒 409。证据是上游 tests/extensions.test.ts、tests/extension-removal.test.ts、tests/boot.test.ts 共 74 条用例，本会话实跑全绿、耗时 8.2 秒，复跑命令写进 1.4。4.8 第 18 条同步加限定。
 
 
