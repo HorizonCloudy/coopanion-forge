@@ -62,3 +62,14 @@
 3. 记录行落在大函数体内也算对得上，函数体内部挪动看不出来。
 
 这一轮的处置是另写仓外脚本按「每个行号单独核」过一遍，查出的移位逐条读源码确认后改 profile；探针本体一个字没动。要不要收紧判据（例如要求记录行上必须有本行最贴邻的那个符号）属于判据语义改动，照上一节的做法留给仓主拍板。收紧前先知道代价：现在 124 条锚里有几十条是靠上面三种放宽通过的，一收紧会先红一片。
+
+
+## 2026-12-06 对上 c4815b4 的处置
+
+上游侧 `git diff 4bdf1ce..c4815b4 -- scripts/profile_drift.py` 只有一处功能改动，外加两行注释：PATH_RE 前缀白名单加 `nekopower`（N.E.K.O 上游把 nekoclaw 渠道改名为 nekopower，`config/nekoclaw_settings.py` → `config/nekopower_settings.py`）。
+
+| 上游改动 | 本仓处置 | 理由 |
+|---|---|---|
+| PATH_RE 加 `nekopower` | **没搬** | 本件路由的是 Cortico / Coopanion 三个上游仓，`profile-coopanion.md` 不含任何 `nekopower/` 锚点；加了是死前缀。以后本仓若引用 N.E.K.O 路径再搬。 |
+
+没有可并项，ack 从 `4bdf1ce` 跟到 `c4815b4`。记录人：云朵。记录时间：2026-12-06。
