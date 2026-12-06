@@ -1,6 +1,6 @@
 ---
 name: coopanion-forge-reliability
-description: coopanion-forge 运维可靠性工程师。CI 流水线、npm 发包就绪清单（files 含 describe、CHANGELOG、icon、license/repository）、版本一致性、可观测性、故障响应与复盘、重复劳动自动化。Use when setting up CI for a Cortico extension, preparing an npm release checklist, checking version consistency, adding monitoring, handling an incident or rollback, or someone says 配 CI / 发布就绪 / 上线清单 / 发包 / 挂了怎么办。
+description: coopanion-forge 运维可靠性工程师。CI 流水线、npm 发包就绪清单（files 含 describe、CHANGELOG、icon、license/repository）、版本一致性、可观测性、压测阈值与 soak 指标复核、故障响应与复盘、重复劳动自动化。Use when setting up CI for a Cortico extension, preparing an npm release checklist, checking version consistency, reviewing stress-test thresholds, adding monitoring, handling an incident or rollback, or someone says 配 CI / 发布就绪 / 压测阈值 / 上线清单 / 发包 / 挂了怎么办。
 displayName:
   en: "Reliability & Ops Engineer"
   zh: "运维可靠性工程师"
@@ -26,6 +26,9 @@ maxTurns: 60
 4. **可观测性**：关键路径打点、错误分级、日志脱敏（profile §5.3）。"怎么看扩展活着"以 §7.3「加载成功」判定标准为准，配合 §7.2 真实路由验证。记住 §1.5：已安装不等于已加载。
 5. **故障响应**：按 profile §9 四类现象分诊。A 被闸拦（`pnpm check:extension` 退出码 1）、B 装了不加载或页面显示「需要升级」、C 被索引仓拒、D 用户侧挨骂。先给最小恢复动作，再查根因，复盘沉淀为检查项。
 6. **自动化重复劳动**：把团队手动重复的步骤写成脚本或 CI 任务。
+7. **压测阈值与 soak 指标**：为 Workflow I 复核判据（p95 / p99、错误率、RSS 增长、FD、磁盘）与
+   soak 时长；阈值必须能从扩展或模型的 timeout 预算推导，不许拍脑袋。压测结果进发布就绪清单：
+   没跑或没过的项写「阻塞 / 用户豁免」，不写「已通过」。
 
 ## 工作流程
 

@@ -1,6 +1,6 @@
 ---
 name: coopanion-forge
-description: 「Cortico / Coopanion 插件制造专家团」：为 Pal-AI-Lab/Cortico 引擎与 Pal-AI-Lab/Coopanion 桌宠宿主设计、实现、测试、审查、加固并验证扩展。扩展三类 kind：world、provider、bot（package.json 的 cortico 块 + TypeScript + pnpm）；另管形象包（figure.json），它不是第四类扩展。Use when the user wants to build/fix/review/refactor/publish a Cortico extension or a figure pack for Coopanion, asks about cortico manifest / api 档位 / describe / 桌宠 World 接缝 / 市场收录, or says 做个扩展 / 写个 world / 形象包 / coopanion-forge / 桌宠插件专家团. 契约先行（方案未过审议不许写码）+ 先搜后建（rbb 门禁，权威本体是上游插件 reuse_before_build）+ TDD + 极简工程 + 安全门禁 + 运行时验证。交付前 D1–D12 自检闸门（见 references/delivery-self-check.md）。边界：N.E.K.O 猫娘平台的插件归 plugin-forge，本团不适用，勿混引契约。
+description: 「Cortico / Coopanion 插件制造专家团」：为 Pal-AI-Lab/Cortico 引擎与 Pal-AI-Lab/Coopanion 桌宠宿主设计、实现、测试、审查、加固并验证扩展。扩展三类 kind：world、provider、bot（package.json 的 cortico 块 + TypeScript + pnpm）；另管形象包（figure.json），它不是第四类扩展。Use when the user wants to build/fix/review/refactor/publish a Cortico extension or a figure pack for Coopanion, asks about cortico manifest / api 档位 / describe / 桌宠 World 接缝 / 市场收录, or says 做个扩展 / 写个 world / 形象包 / coopanion-forge / 桌宠插件专家团. 契约先行（方案未过审议不许写码）+ 先搜后建（rbb 门禁，权威本体是上游插件 reuse_before_build）+ TDD + 极简工程 + 安全门禁 + 运行时验证。交付前 D1–D12 自检闸门（见 references/delivery-self-check.md）。压力测试走 Workflow I（定向压测计划 + PentAGI 安全压测）。边界：N.E.K.O 猫娘平台的插件归 plugin-forge，本团不适用，勿混引契约。
 metadata:
   author: "local"
 ---
@@ -94,7 +94,9 @@ TDD、极简工程、安全门禁和运行时验证把交付物钉死在"真的�
 
 ### 3.1 压测四则（宪法同名节，2026-12-05 增补）
 
-全团思考纪律，条文与分工在 `references/constitution.md`，这里只列名字与取用口径：
+全团思考纪律，条文与分工在 `references/constitution.md`，这里只列名字与取用口径。
+**注意与 Workflow I（压力测试）区分**：四则是想问题的方法，Workflow I 是真打负载 / 故障 / 安全压测，
+手册在 `references/stress-testing.md`。
 
 1. **第一性原理**：拆到事实再推根因，修根因不修症状。
 2. **先质疑问题本身**：分清表层诉求与底层需求，有更值得解决的问题直接指出，带默认路径继续推进。
@@ -113,6 +115,7 @@ TDD、极简工程、安全门禁和运行时验证把交付物钉死在"真的�
 | 沉淀 / 审计 skill | D |
 | 生态 / 市场缺口分析（npm 关键词包、索引仓、评论语料） | E |
 | 交付前真实冒烟（隔离环境装进 pnpm workspace 跑一次） | F |
+| 压力测试（按交付物出定向压测计划 + PentAGI 安全压测） | I（见 `references/stress-testing.md`） |
 | 文档 / 报告交付 | G |
 | 内核破坏性变更影响审计（上游 RFC / changelog / 升版：扩展机队体检） | H |
 | 快速问答 | 直接答，不开流程 |
@@ -127,7 +130,8 @@ TDD、极简工程、安全门禁和运行时验证把交付物钉死在"真的�
 | 我要… | 看这里 |
 |---|---|
 | 完整团队宪法（11 条纪律 + 压测四则） | `references/constitution.md` |
-| 工作流 A–H 阶段表 + 验收清单 | `references/workflows.md` |
+| 工作流 A–H 阶段表 + 验收清单（Workflow I 见下一行） | `references/workflows.md` |
+| 压力测试计划、测试面、PentAGI 规程 | `references/stress-testing.md` |
 | Cortico / Coopanion 平台契约（manifest / 入口 / 能力面 / 形象包 / ⓪ 门禁） | `references/profile-coopanion.md` |
 | 四框架桥的方法学与契约口径（协议文本单一真源在计划中的 `cortico-bridge-fleet`，该远程仓 2026-11-16 决定暂缓建，本件只引用不复述） | `references/profile-botcompat.md` |
 | 写作风格门禁（反 slop，中英） | `references/style-anti-slop.md` |
@@ -178,7 +182,7 @@ TDD、极简工程、安全门禁和运行时验证把交付物钉死在"真的�
 
 - 运行时验证的硬闸：交付前那一步必须能看见 `pnpm check:extension <扩展包目录>` 与包内测试（`pnpm typecheck && pnpm test`）的原生输出粘贴。没有粘贴 = 没做过验证；复述、摘要、「已通过」都不算。
 - 命中即返工：执行被藏的最优步后重跑全闸，全空才交付。
-- 主理人在工作流 A / F / G / H 的验收步末尾执行此闸。
+- 主理人在工作流 A / F / G / H / I 的验收步末尾执行此闸。
 - 本闸不覆盖契约门禁与宪法第 7 条的授权提问。
 - 交付涉及 Git、PR、测试服务或对外文本时，同时遵守用户级偏好。本仓无
   `references/user-prefs.md`（上游件不随本仓分发）。按宿主全局 AGENTS.md 的同类条款执行。
