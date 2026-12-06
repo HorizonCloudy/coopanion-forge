@@ -1,7 +1,7 @@
 coopanion-forge 内核基线
 upstream repo=https://github.com/HorizonCloudy/plugin-forge
-ref sha=c4815b4
-full=c4815b42f9672fea8a4589495ce6843c14bff518
+ref sha=deccdba
+full=deccdbab0fc3d766093ed1a2fde8f3809e1b1abf
 synced by tools/sync_kernel.py --apply
 平台改写清单 platform/deltas.json；整件覆盖 platform/overrides/；移植件对到哪个上游 sha 记在 platform/port-ack.json，上游原文落在仓库外的 -kernel-incoming/
 
