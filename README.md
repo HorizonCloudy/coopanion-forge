@@ -115,12 +115,17 @@ python tools/generate_roster_tables.py --self-test
 python tools/generate_roster_tables.py --check
 python skills/coopanion-forge/scripts/check_contract_approval.py --self-test
 python skills/coopanion-forge/scripts/security_audit.py --self-test
-python skills/coopanion-forge/scripts/figure_sandbox.py --self-test
 python tools/install_hosts.py --self-test
 python tools/gen_deltas.py --check
 python tools/check_templates.py --self-test
 python tools/check_templates.py --check
 python tools/sync_kernel.py --self-test
+```
+
+形象包沙箱自检当前需手动运行（尚未接入 `.github/workflows/sync-check.yml` CI）：
+
+```
+python -I skills/coopanion-forge/scripts/figure_sandbox.py --self-test
 ```
 
 `--self-test` 跑脚本内置自检。`--check` 只比对与校验，不改文件；名册表或人数漂移时退出码 1。

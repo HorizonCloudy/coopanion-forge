@@ -74,7 +74,7 @@ addEventListener('message', async (e) => {
       const mod = await import(m.entry);
       const make = mod[m.export];
       if (typeof make !== 'function') throw new Error('figure.notFunction: ' + m.export);
-      const base = new URL(m.base);
+      const base = new URL(m.entry);
       body = await make(base, {
         model: m.model ?? undefined,
         scheme: m.scheme,

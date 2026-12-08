@@ -98,7 +98,15 @@ export function createBody(host, opts = {}) {
       }
     },
     pointer(type, p) {
-      if (type === 'down') { drag = true; host.emit('touch', { kind: 'grab' }); }
+      if (type === 'down') {
+        if (targetX !== null || walkId !== null) {
+          const old = walkId;
+          targetX = null; walkId = null; mode = 'idle';
+          host.emit('interrupted', { walkId: old, x, y, by: 'drag' });
+        }
+        drag = true;
+        host.emit('touch', { kind: 'grab' });
+      }
       else if (type === 'move' && drag && p) { x = p.x; y = p.y; }
       else if (type === 'up' && drag) {
         drag = false; y = host.bounds().floorY;

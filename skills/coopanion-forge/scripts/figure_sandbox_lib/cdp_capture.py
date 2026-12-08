@@ -76,19 +76,51 @@ def _pick_word(vocab: list[dict[str, Any]], kind: str, prefs: tuple[str, ...]) -
     return items[0] if items else None
 
 
+def _pick_alt_scheme(pack: dict[str, Any]) -> str | None:
+    presets = pack.get("presets") or []
+    if len(presets) > 1:
+        return str(presets[1]["id"])
+    axes = pack.get("axes") or []
+    init_pick = presets[0].get("pick", {}) if presets else {}
+    defaults = [
+        str(init_pick.get(a["id"]) or a["options"][0]["id"])
+        for a in axes
+        if a.get("options")
+    ]
+    for idx, ax in enumerate(axes):
+        opts = ax.get("options") or []
+        if len(opts) > 1:
+            alt = next((str(o["id"]) for o in opts if str(o["id"]) != defaults[idx]), None)
+            if alt is not None:
+                picks = list(defaults)
+                picks[idx] = alt
+                return "-".join(picks)
+    return None
+
+
+def _step_diff_metrics(
+    w: int, h: int, rgba: bytes | bytearray, shots: list[dict[str, Any]],
+    roi: tuple[int, int, int, int] | None = None,
+) -> dict[str, int | float]:
+    if not shots:
+        return {"changedPx": 0, "changedRatio": 0.0, "diffFromIdlePx": 0, "diffFromIdleRatio": 0.0}
+    adj = diff_frames(w, h, shots[-1]["rgba"], rgba, roi=roi)
+    idle = diff_frames(w, h, shots[0]["rgba"], rgba, roi=roi)
+    return {
+        "changedPx": adj["changedPx"],
+        "changedRatio": adj["changedRatio"],
+        "diffFromIdlePx": idle["changedPx"],
+        "diffFromIdleRatio": idle["changedRatio"],
+    }
+
+
 def _run_scenario(
     cdp: CDPClient, clip: dict[str, Any], pack: dict[str, Any],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     shots: list[dict[str, Any]] = []
     steps_meta: list[dict[str, Any]] = []
     vocab = pack.get("vocab") or []
-    presets = pack.get("presets") or []
-    axes = pack.get("axes") or []
-    alt_scheme = presets[1]["id"] if len(presets) > 1 else None
-    if not alt_scheme and axes and len(axes[0].get("options", [])) > 1:
-        alt_scheme = "-".join(
-            (a["options"][1]["id"] if i == 0 else a["options"][0]["id"]) for i, a in enumerate(axes)
-        )
+    alt_scheme = _pick_alt_scheme(pack)
     expr_w = _pick_word(vocab, "expression", ("happy", "wink", "love", "surprised"))
     mot_w = _pick_word(vocab, "motion", ("jump", "wave", "hop", "sit"))
 
@@ -97,7 +129,7 @@ def _run_scenario(
         _, w, h, rgba = _snap_stage(cdp, clip)
         roi = (2, 2, w - 2, h - 2) if w > 8 and h > 8 else None
         audit = audit_frame_pixels(w, h, rgba, roi=roi)
-        diff = diff_frames(w, h, shots[0]["rgba"], rgba, roi=roi) if shots else {"changedPx": 0, "changedRatio": 0.0}
+        diff = _step_diff_metrics(w, h, rgba, shots, roi=roi)
         shots.append({"w": w, "h": h, "rgba": rgba, "label": f"{len(shots) + 1}:{tag} fg={audit['fgPixels']}"})
         steps_meta.append({"tag": tag, **audit, **diff})
 
@@ -151,6 +183,7 @@ def run_capture(
     profile_dir = Path(tempfile.mkdtemp(prefix="coopanion-sandbox-chrome-"))
     proc: subprocess.Popen[bytes] | None = None
     cdp: CDPClient | None = None
+    stage = "browser_launch"
     try:
         cmd = [
             bin_path, "--headless=new", f"--remote-debugging-port={cdp_port}",
@@ -160,10 +193,13 @@ def run_capture(
             "--ignore-gpu-blocklist", "about:blank",
         ]
         proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        cdp = CDPClient(wait_for_cdp_target(cdp_port, timeout_s=12.0))
+        stage = "cdp_connect"
+        cdp = CDPClient(wait_for_cdp_target(cdp_port, timeout_s=12.0, proc=proc))
+        stage = "navigate"
         cdp.call("Page.enable")
         cdp.call("Runtime.enable")
         cdp.call("Page.navigate", {"url": f"http://127.0.0.1:{meta['port']}/workbench?autorun=1"})
+        stage = "wait_ready"
         deadline = time.monotonic() + READY_TIMEOUT_S
         st: dict[str, Any] = {}
         while time.monotonic() < deadline:
@@ -175,8 +211,10 @@ def run_capture(
                         "return {x:r.x,y:r.y,width:r.width,height:r.height};})()", False)
         shots: list[dict[str, Any]] = []
         steps_meta: list[dict[str, Any]] = []
+        stage = "scenario"
         if st.get("ready") and not st.get("errors"):
             shots, steps_meta = _run_scenario(cdp, clip, meta["pack"]["manifest"])
+        stage = "finalize"
         st = _js_eval(cdp, "window.__SANDBOX__.getState()", False) or st
         sheet_path = out_dir / "contact_sheet.png"
         csv_path = out_dir / "telemetry.csv"
@@ -189,7 +227,8 @@ def run_capture(
         errs = list(st.get("errors") or [])
         if not st.get("ready"):
             errs.append("READY_TIMEOUT_OR_NOT_READY")
-        verdict = "PASS" if (not errs and (st.get("readyMs") or 99999) < 20000 and max_fg > 0 and max_diff > 0) else "FAIL"
+        ok_ready = (st.get("readyMs") or 99999) < 20000
+        verdict = "PASS" if (not errs and ok_ready and max_fg > 0 and max_diff > 0) else "FAIL"
         rep = {
             "ok": verdict == "PASS", "verdict": verdict, "packId": meta["pack"]["id"],
             "mode": "host-web" if host_web else "builtin-shim", "builtin": builtin,
@@ -199,6 +238,16 @@ def run_capture(
             "maxFgPixels": max_fg, "maxChangedPx": max_diff, "errors": errs,
             "steps": steps_meta, "contactSheet": str(sheet_path) if shots else None,
             "telemetryCsv": str(csv_path), "validation": {"skipped": meta["validation"]["skipped"]},
+        }
+        (out_dir / "report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
+        return rep
+    except Exception as exc:
+        unavail = stage == "browser_launch" or (stage == "cdp_connect" and proc is not None and proc.poll() is not None)
+        verdict = "BROWSER_UNAVAILABLE" if unavail else "FAIL"
+        rep = {
+            "ok": False, "verdict": verdict, "stage": stage, "packId": meta["pack"]["id"],
+            "mode": "host-web" if host_web else "builtin-shim", "builtin": builtin,
+            "readyMs": None, "errors": [f"{stage}: {exc}"],
         }
         (out_dir / "report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
         return rep

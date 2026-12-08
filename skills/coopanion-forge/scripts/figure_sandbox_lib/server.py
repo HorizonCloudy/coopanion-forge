@@ -11,7 +11,7 @@ from typing import Any
 from urllib.parse import parse_qs, unquote, urlparse
 
 from .ui_assets import BUILTIN_WEB_FILES
-from .validator import inside, pack_file, validate_pack
+from .validator import pack_file, validate_pack
 
 PACK_CSP = "default-src 'none'"
 EXTRA_MIME = {
@@ -84,11 +84,7 @@ def _figure_api_item(p: dict[str, Any]) -> dict[str, Any]:
 
 
 def _safe_under(root: Path, rel: str) -> Path | None:
-    if not inside(rel):
-        return None
-    base = os.path.normpath(str(root.resolve())).rstrip(os.sep) + os.sep
-    full = os.path.normpath(os.path.join(base, rel))
-    return Path(full) if full.startswith(base) else None
+    return pack_file(root, rel)
 
 
 def create_sandbox_server(
@@ -126,11 +122,25 @@ def create_sandbox_server(
             raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self._send_bytes(status, raw, "application/json; charset=utf-8")
 
-        def _serve_file(self, fp: Path, csp: str | None = None, cors_null: bool = False) -> None:
-            if not fp.is_file():
+        def _serve_file(
+            self,
+            fp: Path,
+            root: Path | None = None,
+            csp: str | None = None,
+            cors_null: bool = False,
+        ) -> None:
+            resolved = Path(os.path.realpath(fp))
+            if root is not None:
+                root_real = Path(os.path.realpath(root))
+                if resolved == root_real or not resolved.is_relative_to(root_real):
+                    self._send_bytes(404, b"Not Found", "text/plain; charset=utf-8")
+                    return
+            if not resolved.is_file():
                 self._send_bytes(404, b"Not Found", "text/plain; charset=utf-8")
                 return
-            self._send_bytes(200, fp.read_bytes(), guess_mime(fp.name), csp=csp, cors_null=cors_null)
+            self._send_bytes(
+                200, resolved.read_bytes(), guess_mime(resolved.name), csp=csp, cors_null=cors_null,
+            )
 
         def do_GET(self) -> None:
             parsed = urlparse(self.path)
@@ -154,9 +164,11 @@ def create_sandbox_server(
                 pid = (q.get("pack") or [""])[0]
                 hit = next((p for p in packs if p["id"] == pid), None)
                 csp = build_frame_csp(self_origin, hit, strict_csp_legacy)
-                if host_web_dir and (host_web_dir / "figure-frame.html").is_file():
-                    self._serve_file(host_web_dir / "figure-frame.html", csp=csp)
-                    return
+                if host_web_dir:
+                    ff = _safe_under(host_web_dir, "figure-frame.html")
+                    if ff is not None and ff.is_file():
+                        self._serve_file(ff, root=host_web_dir, csp=csp)
+                        return
                 ct, txt = BUILTIN_WEB_FILES["figure-frame.html"]
                 self._send_bytes(200, txt.encode("utf-8"), ct, csp=csp)
                 return
@@ -169,7 +181,7 @@ def create_sandbox_server(
                 if fp is None:
                     self._send_bytes(404, b"Not Found", "text/plain; charset=utf-8")
                     return
-                self._serve_file(fp, csp=PACK_CSP, cors_null=True)
+                self._serve_file(fp, root=Path(hit["dir"]), csp=PACK_CSP, cors_null=True)
                 return
             if req_path.startswith("/web/"):
                 rel = unquote(req_path[5:])
@@ -182,12 +194,12 @@ def create_sandbox_server(
                     if p["builtin"] and rel.startswith(pref):
                         fp = pack_file(Path(p["dir"]), rel[len(pref):])
                         if fp is not None:
-                            self._serve_file(fp, cors_null=True)
+                            self._serve_file(fp, root=Path(p["dir"]), cors_null=True)
                             return
                 if host_web_dir:
                     fp = _safe_under(host_web_dir, rel)
                     if fp is not None and fp.is_file():
-                        self._serve_file(fp, cors_null=True)
+                        self._serve_file(fp, root=host_web_dir, cors_null=True)
                         return
                 if rel in BUILTIN_WEB_FILES:
                     ct, txt = BUILTIN_WEB_FILES[rel]

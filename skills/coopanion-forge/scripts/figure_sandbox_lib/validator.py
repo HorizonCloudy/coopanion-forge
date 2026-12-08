@@ -16,6 +16,7 @@ FIGURE_API_OLDEST = 2
 COO = "coo"
 INLINE_TAG_MAX = 32
 PACK_SOUND_KINDS = ("move", "touch", "face", "snore", "talk")
+PACK_SOUND_REPEATS = ("overlap", "restart", "finish")
 PACK_NEEDS = ("windows",)
 VOICE_PITCH = (0.5, 2.0)
 EFFECTS_REACH_MAX = 2.0
@@ -57,12 +58,11 @@ def inside(p: Any) -> bool:
 def pack_file(pack_dir: Path, rel: str) -> Path | None:
     if not inside(rel):
         return None
-    root = os.path.normpath(str(pack_dir.resolve()))
-    prefix = root.rstrip(os.sep) + os.sep
-    full = os.path.normpath(os.path.join(prefix, rel))
-    if not full.startswith(prefix):
+    root = Path(os.path.realpath(pack_dir))
+    cand = Path(os.path.realpath(root / rel))
+    if cand == root or not cand.is_relative_to(root):
         return None
-    return Path(full)
+    return cand
 
 
 def names_of(v: Any) -> dict[str, str] | None:
@@ -102,7 +102,7 @@ def _read_vocab(raw: Any, skipped: list[str]) -> list[dict[str, Any]] | str:
         if not isinstance(wid, str) or not ID_RE.match(wid):
             return f"badWordId: {wid!r}"
         kind = w.get("kind")
-        if kind not in WORD_KINDS:
+        if not isinstance(kind, str) or kind not in WORD_KINDS:
             skipped.append(f"unknownKind: {wid} ({kind!r})")
             continue
         raw_names = w.get("names") if w.get("names") is not None else {}
@@ -162,20 +162,21 @@ def _read_sounds(raw: Any, pack_dir: Path, skipped: list[str]) -> dict[str, Any]
         if Path(rel).suffix.lower() not in AUDIO_EXTS:
             skipped.append(f"soundType: {name} ({rel})")
             continue
-        if d.get("kind") not in PACK_SOUND_KINDS:
-            skipped.append(f"soundKind: {name} ({d.get('kind')!r})")
+        skind = d.get("kind")
+        if not isinstance(skind, str) or skind not in PACK_SOUND_KINDS:
+            skipped.append(f"soundKind: {name} ({skind!r})")
             continue
         fp = pack_file(pack_dir, rel)
         if fp is None or not fp.is_file():
             skipped.append(f"soundMissing: {name} ({rel})")
             continue
-        entry: dict[str, Any] = {"file": rel, "kind": d["kind"], "volume": float(vol)}
+        entry: dict[str, Any] = {"file": rel, "kind": skind, "volume": float(vol)}
         if "repeat" in d:
             rep = d["repeat"]
-            if isinstance(rep, bool) or (_is_num(rep) and float(rep) > 0):
-                entry["repeat"] = rep
-            else:
+            if skind == "talk" or not isinstance(rep, str) or rep not in PACK_SOUND_REPEATS:
                 skipped.append(f"soundRepeat: {name} ({rep!r})")
+            else:
+                entry["repeat"] = rep
         out[name] = entry
     return out
 

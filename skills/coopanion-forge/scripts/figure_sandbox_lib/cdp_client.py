@@ -39,9 +39,11 @@ def cdp_http_json(port: int, path: str, timeout: float = 5.0) -> Any:
         conn.close()
 
 
-def wait_for_cdp_target(port: int, timeout_s: float = 12.0) -> str:
+def wait_for_cdp_target(port: int, timeout_s: float = 12.0, proc: Any = None) -> str:
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
+        if proc is not None and proc.poll() is not None:
+            raise RuntimeError(f"Browser exited early with code {proc.returncode}")
         try:
             targets = cdp_http_json(port, "/json/list", timeout=1.5)
             for t in targets:

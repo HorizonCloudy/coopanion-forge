@@ -7,9 +7,11 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+import os
+from .cdp_capture import _pick_alt_scheme, _step_diff_metrics, run_capture
 from .png_util import audit_frame_pixels, build_contact_sheet, decode_png_rgba, diff_frames, encode_png_rgba
 from .server import start_background_server
-from .validator import inside, validate_pack
+from .validator import inside, pack_file, validate_pack
 
 
 def _base_manifest() -> dict[str, Any]:
@@ -65,7 +67,10 @@ def run_self_test() -> tuple[bool, list[str]]:
             ("reject_coo_non_builtin", lambda m: m.__setitem__("id", "coo")),
             ("reject_api_3", lambda m: m.__setitem__("api", 3)),
             ("reject_entry_traversal", lambda m: m.__setitem__("entry", "../x.js")),
-            ("reject_option_hyphen", lambda m: m["axes"][0]["options"][0].__setitem__("id", "bad-id")),
+            ("reject_option_hyphen", lambda m: (
+                m["axes"][0]["options"][0].__setitem__("id", "bad-id"),
+                m["presets"][0]["pick"].__setitem__("coat", "bad-id"),
+            )),
             ("reject_vocab_dup", lambda m: m["vocab"].append(
                 {"id": "joy", "kind": "expression", "names": {"en": ["smile"]},
                  "about": {"en": "dup"}, "seconds": 1.0})),
@@ -77,18 +82,51 @@ def run_self_test() -> tuple[bool, list[str]]:
             m = _base_manifest()
             mut(m)
             res = validate_pack(_write_pack(tmp / cname, m))
-            rec(cname, not res["ok"], str(res.get("error")))
+            err_s = str(res.get("error") or "")
+            ok_rej = (not res["ok"]) and (cname != "reject_option_hyphen" or err_s.startswith("badOption:"))
+            rec(cname, ok_rej, err_s)
 
         rec("inside_reject_scheme", not inside("http://x/a.js") and not inside("/abs.js"))
 
-        # Soft skips
+        # Soft skips (incl. non-string kind & sounds.repeat contract)
+        soft_dir = tmp / "soft"
+        soft_dir.mkdir(parents=True, exist_ok=True)
+        (soft_dir / "ok.ogg").write_bytes(b"OggS")
         m_soft = _base_manifest()
         m_soft["vocab"].append({"id": "extra", "kind": "future-kind", "about": {"en": "x"}, "seconds": 1.0})
+        m_soft["vocab"].append({"id": "badk1", "kind": [], "about": {"en": "x"}, "seconds": 1.0})
+        m_soft["vocab"].append({"id": "badk2", "kind": {}, "about": {"en": "x"}, "seconds": 1.0})
         m_soft["needs"] = ["windows", "future-need"]
         m_soft["can"] = {"walk": "yes"}
-        m_soft["sounds"] = {"tap": {"file": "missing.ogg", "kind": "touch", "volume": 0.5}}
-        r_soft = validate_pack(_write_pack(tmp / "soft", m_soft))
-        rec("soft_skip_loads", r_soft["ok"] and len(r_soft["skipped"]) == 4, str(r_soft["skipped"]))
+        m_soft["sounds"] = {
+            "tap": {"file": "missing.ogg", "kind": "touch", "volume": 0.5},
+            "okRep": {"file": "ok.ogg", "kind": "touch", "volume": 0.8, "repeat": "restart"},
+            "badRepBool": {"file": "ok.ogg", "kind": "move", "volume": 0.8, "repeat": True},
+            "badRepTalk": {"file": "ok.ogg", "kind": "talk", "volume": 0.8, "repeat": "overlap"},
+        }
+        r_soft = validate_pack(_write_pack(soft_dir, m_soft))
+        snds = (r_soft.get("manifest") or {}).get("sounds", {})
+        rep_ok = (
+            snds.get("okRep", {}).get("repeat") == "restart"
+            and "repeat" not in snds.get("badRepBool", {})
+            and "repeat" not in snds.get("badRepTalk", {})
+        )
+        rec("soft_skip_loads", r_soft["ok"] and len(r_soft["skipped"]) == 8 and rep_ok, str(r_soft["skipped"]))
+
+        # Symlink escape rejection vs in-pack symlink
+        outside_f = tmp / "secret.txt"
+        outside_f.write_text("top-secret", encoding="utf-8")
+        esc_link = good / "escape.txt"
+        in_link = good / "alias.json"
+        has_symlink = False
+        try:
+            os.symlink(outside_f, esc_link)
+            os.symlink(good / "figure.json", in_link)
+            has_symlink = True
+        except OSError:
+            has_symlink = False
+        if has_symlink:
+            rec("symlink_escape_rejected", pack_file(good, "escape.txt") is None and pack_file(good, "alias.json") is not None)
 
         # Live loopback HTTP server checks
         srv, _, meta = start_background_server(good, port=0)
@@ -104,6 +142,10 @@ def run_self_test() -> tuple[bool, list[str]]:
             st4, _, body4 = _http_get(p, "/api/figures")
             api_ok = st4 == 200 and json.loads(body4.decode("utf-8"))[0]["id"] == "demo-pet"
             rec("api_figures_ok", api_ok)
+            if has_symlink:
+                st_esc, _, _ = _http_get(p, "/packs/demo-pet/escape.txt")
+                st_in, _, _ = _http_get(p, "/packs/demo-pet/alias.json")
+                rec("http_symlink_guard", st_esc == 404 and st_in == 200, f"esc={st_esc},in={st_in}")
             st5, _, body5 = _http_get(p, "/api/figures/status")
             rec("api_status_ok", st5 == 200 and "problems" in json.loads(body5.decode("utf-8")))
         finally:
@@ -124,6 +166,33 @@ def run_self_test() -> tuple[bool, list[str]]:
         sheet = tmp / "sheet.png"
         sw, sh = build_contact_sheet([{"w": 32, "h": 24, "rgba": drgba, "label": "1:test"}], sheet, cols=1, cell_w=64, cell_h=48)
         rec("png_codec_audit_sheet", aud["fgPixels"] == 144 and df["changedPx"] == 144 and sheet.is_file() and sw > 64 and sh > 48)
+
+        # Multi-axis alt_scheme fallback (2nd axis)
+        alt2 = _pick_alt_scheme({
+            "presets": [],
+            "axes": [
+                {"id": "base", "options": [{"id": "std"}]},
+                {"id": "coat", "options": [{"id": "blue"}, {"id": "pink"}]},
+            ],
+        })
+        rec("alt_scheme_second_axis", alt2 == "std-pink", str(alt2))
+
+        # Adjacent changedPx vs diffFromIdlePx (A -> B -> A)
+        shots_aba = [{"rgba": a}, {"rgba": drgba}]
+        m_aba = _step_diff_metrics(32, 24, a, shots_aba)
+        rec("adjacent_diff_aba", m_aba["changedPx"] == 144 and m_aba["diffFromIdlePx"] == 0, str(m_aba))
+
+        # Capture error overwrites stale PASS report.json
+        err_out = tmp / "err_out"
+        err_out.mkdir(parents=True, exist_ok=True)
+        (err_out / "report.json").write_text(json.dumps({"verdict": "PASS"}), encoding="utf-8")
+        fake_bin = tmp / "fake_chrome.sh"
+        fake_bin.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        os.chmod(fake_bin, 0o755)
+        rep_err = run_capture(good, err_out, browser=str(fake_bin))
+        disk_rep = json.loads((err_out / "report.json").read_text(encoding="utf-8"))
+        ok_ov = rep_err["verdict"] == "BROWSER_UNAVAILABLE" and disk_rep["verdict"] != "PASS"
+        rec("capture_err_overwrites_report", ok_ov, disk_rep.get("verdict", ""))
 
     passed = sum(1 for _, ok, _ in checks if ok)
     lines = [f"[{'PASS' if ok else 'FAIL'}] {n} {d}".strip() for n, ok, d in checks]

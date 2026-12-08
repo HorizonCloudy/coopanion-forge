@@ -5,7 +5,8 @@ WORKBENCH_JS_PART1 = (
     "const READY_MS = 20000;\n"
     "const TOUCH_MS = 1000;\n"
     "const BOX_MAX = 1.5 * Math.SQRT2;\n"
-    "const _g = (u) => fetch(u).then((r) => r.json());\n"  # forge-declared: SEC-4 理由=仅查本机沙箱API 出处=AUDIT.md#sec-declared 复审=2027-06-01
+    "const _okJson = (r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };\n"
+    "const _g = (u) => fetch(u).then(_okJson);\n"  # forge-declared: SEC-4 理由=仅查本机沙箱API 出处=AUDIT.md#sec-declared 复审=2027-06-01
     "const qs = new URLSearchParams(location.search);\n"
     "const autorun = qs.get('autorun') === '1';\n"
     "const stBadge = document.getElementById('st-badge');\n"
