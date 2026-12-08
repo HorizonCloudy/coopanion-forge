@@ -55,7 +55,11 @@ maxTurns: 60
    计划先从交付物类型（world / provider / bot / 形象包）与入口 / 事件清单推导测试面，不是先选工具。
    每个用例带命令、判据、实测值；只看平均值不算，必须给 p95 / p99、错误率、RSS 与故障期的预期降级断言。
    soak 时长与阈值由 reliability 复核。AI 渗透 agent 由 security 管授权与 scope，我不擅自启动。
-8. **停宿主与确认**：
+8. **收尾拆沙箱（Workflow J）**：按 `${FORGE_HOME}/references/wrap-up.md` §2 先停后删：
+   核 pid 与身份 → 优雅停 → 验残留（进程、`CORTICO_PORT`、`/api/status`）→ 只对本轮 Docker 项目
+   `down --volumes` → 删隔离数据目录与 drift 缓存。禁止裸 `docker system prune`。
+   回奏给「已停证据 / 残留 / 已删清单」。
+9. **停宿主与确认**：
    1. 先核 pid。记下的大多是 pnpm 包装进程，不是 Electron 主进程。读不到命令行不等于进程不存在，两件事分开记。
    2. 优先优雅停。向 core 进程发 SIGINT（Windows 用 Ctrl+C 或 SIGBREAK 的形状），信号清单见 profile §3.10。
    3. 优雅停无效才升级杀进程树。Windows 用 `taskkill /PID <pid> /T /F`。它是兜底，不是首选。

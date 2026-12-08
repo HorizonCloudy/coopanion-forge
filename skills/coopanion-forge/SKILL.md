@@ -116,6 +116,7 @@ TDD、极简工程、安全门禁和运行时验证把交付物钉死在"真的�
 | 生态 / 市场缺口分析（npm 关键词包、索引仓、评论语料） | E |
 | 交付前真实冒烟（隔离环境装进 pnpm workspace 跑一次） | F |
 | 压力测试（按交付物出定向压测计划 + AI 渗透 agent 安全压测） | I（见 `references/stress-testing.md`） |
+| 收尾 / 打包 / 拆沙箱 / 清垃圾 / 整理工作空间 | J（见 `references/wrap-up.md`） |
 | 文档 / 报告交付 | G |
 | 内核破坏性变更影响审计（上游 RFC / changelog / 升版：扩展机队体检） | H |
 | 快速问答 | 直接答，不开流程 |
@@ -130,8 +131,9 @@ TDD、极简工程、安全门禁和运行时验证把交付物钉死在"真的�
 | 我要… | 看这里 |
 |---|---|
 | 完整团队宪法（11 条纪律 + 压测四则） | `references/constitution.md` |
-| 工作流 A–H 阶段表 + 验收清单（Workflow I 见下一行） | `references/workflows.md` |
+| 工作流 A–H 阶段表 + 验收清单（Workflow I / J 见下一行） | `references/workflows.md` |
 | 压力测试计划、测试面、工具目录、AI 渗透 agent 规程 | `references/stress-testing.md` |
+| 收尾：打包 / 拆沙箱 / 清垃圾 / 整理工作空间的规矩与清单 | `references/wrap-up.md` |
 | Cortico / Coopanion 平台契约（manifest / 入口 / 能力面 / 形象包 / ⓪ 门禁） | `references/profile-coopanion.md` |
 | 四框架桥的方法学与契约口径（协议文本单一真源在计划中的 `cortico-bridge-fleet`，该远程仓 2026-11-16 决定暂缓建，本件只引用不复述） | `references/profile-botcompat.md` |
 | 写作风格门禁（反 slop，中英） | `references/style-anti-slop.md` |
