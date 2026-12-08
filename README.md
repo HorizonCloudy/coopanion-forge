@@ -115,6 +115,7 @@ python tools/generate_roster_tables.py --self-test
 python tools/generate_roster_tables.py --check
 python skills/coopanion-forge/scripts/check_contract_approval.py --self-test
 python skills/coopanion-forge/scripts/security_audit.py --self-test
+python skills/coopanion-forge/scripts/figure_sandbox.py --self-test
 python tools/install_hosts.py --self-test
 python tools/gen_deltas.py --check
 python tools/check_templates.py --self-test
@@ -149,7 +150,8 @@ python -I tools/sync_kernel.py --self-test
 agents/                          人设文件；编制唯一来源是 roster.json
 commands/                        zcode / Claude Code 的斜杠命令入口（/coopanion-forge）
 skills/coopanion-forge/references/  宪法、工作流手册、平台契约 profile-coopanion.md、风格与自检清单
-skills/coopanion-forge/scripts/     check_contract_approval.py（契约门禁）、security_audit.py（安全扫描）
+skills/coopanion-forge/scripts/     check_contract_approval.py（契约门禁）、security_audit.py（安全扫描）、
+                                    figure_sandbox.py 与 figure_sandbox_lib/（形象包沙箱与无头抓取）
 tools/                           本仓维护工具（scripts/ 已于 2026-11-28 并入）：
                                  generate_roster_tables.py（名册表生成）、profile_drift.py（锚点漂移探针）、
                                  sync_kernel.py（内核基线同步）、install_hosts.py（装到各宿主）、
