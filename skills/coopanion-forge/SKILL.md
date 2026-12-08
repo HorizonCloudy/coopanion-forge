@@ -141,12 +141,14 @@ TDD、极简工程、安全门禁和运行时验证把交付物钉死在"真的�
 | 安全检查清单与评分 | `references/security-checklist.md`（脚本 `scripts/security_audit.py`） |
 | Cortico 证据目录（源清单、sha、通道） | `references/cortico-notes.md` |
 | 给新平台写 profile | `references/profile-template.md` |
+| 形象包本地沙箱（静态校验 / 实时监看 / 无头抓取） | `references/figure-sandbox.md`（脚本 `scripts/figure_sandbox.py`） |
 | 各成员详细人设 | 已装 agents 目录下的 `coopanion-forge-*.md` |
 
-脚本三个：
+脚本四个：
 
 - `${FORGE_HOME}/scripts/check_contract_approval.py`：写码前的契约门禁。校验准奏记录，REFUSE 即不许动笔。
 - `${FORGE_HOME}/scripts/security_audit.py`：交付前安全审计。四项评分与豁免规则见 `references/security-checklist.md`。
+- `${FORGE_HOME}/scripts/figure_sandbox.py`：形象包本地沙箱（`validate` / `serve` / `capture` / `--self-test`）。零三方依赖，用法见 `references/figure-sandbox.md`。
 - `tools/profile_drift.py`（仓库根）：profile 锚点漂移探针。逐行核锚，默认只报告，不改文件。
   它是 KERNEL-BASELINE.txt 点名的 rewrite 件。文件缺失时，改用 profile-coopanion.md
   文末 ⓪ 节的 P1–P9 手工探针。

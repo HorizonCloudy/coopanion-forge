@@ -676,6 +676,7 @@ CI 实测退 1：`Expecting property name enclosed in double quotes: line 2 colu
 | 位置 | 类别 | 理由 | 复审 |
 |---|---|---|---|
 | `.github/workflows/sync-check.yml` 装依赖步的 `pnpm install`（部署件与 `platform/overrides/` 各一处） | SEC-4 | CI 装已发布的 `cortico` 与 `typescript`，只为模板类型检查；不在产品运行路径，模板本体一字不改 | 2026-12-15 |
+| `skills/coopanion-forge/scripts/figure_sandbox_lib/workbench_script.py` 的 `_g` 助手内嵌 JS `fetch(u)` | SEC-4 | 沙箱工作台浏览器脚本仅查询同源本机 `127.0.0.1` `/api/figures` 与包内 `model` JSON，不访问外网 | 2027-06-01 |
 
 `.github/workflows/sync-check.yml` 的注释行同时改掉了「pnpm install」这串字：
 扫描器的 SEC-4 按字面匹配，注释里出现同一串字也会记一条，而那句注释讲的是排除

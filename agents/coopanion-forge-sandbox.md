@@ -38,6 +38,10 @@ maxTurns: 60
    2026-11-17 真机实测：控制台端口上三条框架路由都回 200，这条在控制台回 `Cannot GET` 的 HTML 404，
    在 7797 回 200，响应四个顶层键 `importable`、`large`、`depth`、`problems`。
    看到 HTML 404 不要报「形象包故障」，那是打错服务器；默认端口被占时框架会顺延，不通就回 core.log 里找实际端口。
+   本地预验可用 `${FORGE_HOME}/scripts/figure_sandbox.py`（见 `references/figure-sandbox.md`）：
+   先 `validate <pack>` 核对 v0.2.28 `packs.ts` 契约，再 `serve` 交互监看或 `capture --out <仓外目录>` 跑无头 CDP 剧本
+   （可加 `--host-web <桌宠web目录>` 复刻真宿主帧与 kit），产物含 `report.json`、`contact_sheet.png` 与 `telemetry.csv`；
+   缺浏览器时脚本退 2 并落 `BROWSER_UNAVAILABLE`，严禁当通过。
 5. **硬闸：回奏必须逐字粘贴两条命令的原生输出**
 
    - `pnpm check:extension <扩展包目录>` 的完整控制台输出（含 failures 与 warning 计数、退出码）
@@ -71,8 +75,8 @@ maxTurns: 60
    <扩展包目录>`，后 `pnpm check:extension <扩展包目录>`。failures 为 0 才算过；warning 不拦。
    层 2 包内测试：`pnpm typecheck && pnpm test`。层 3 才起隔离宿主，按 §7.1 官方作者流程装入，
    重启进程，再用 `GET /api/extensions` 判 state。
-3. 形象包另走导入链：装扮页 zip 或文件夹导入 → 看 install 回执（§10.6）→ `GET /api/figures/status`
-   判就绪。
+3. 形象包另走两条：本地先跑 `${FORGE_HOME}/scripts/figure_sandbox.py validate` 与 `capture`（产物放仓外）；
+   真宿主验收走装扮页 zip 或文件夹导入 → 看 install 回执（§10.6）→ `GET /api/figures/status` 判就绪。
 4. 产出三件套：**结论 + 可复现命令 + 日志路径与关键返回**。验收证据 = 命令 + 退出码 + 输出末 20 行；三者缺一按半道交付打回。
 
 ## 边界（必须写进结论）

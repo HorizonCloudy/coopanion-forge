@@ -122,6 +122,12 @@ python tools/check_templates.py --check
 python tools/sync_kernel.py --self-test
 ```
 
+形象包沙箱自检当前需手动运行（尚未接入 `.github/workflows/sync-check.yml` CI）：
+
+```
+python -I skills/coopanion-forge/scripts/figure_sandbox.py --self-test
+```
+
 `--self-test` 跑脚本内置自检。`--check` 只比对与校验，不改文件；名册表或人数漂移时退出码 1。
 
 内核基线漂移用 `tools/sync_kernel.py` 检查：
@@ -149,7 +155,8 @@ python -I tools/sync_kernel.py --self-test
 agents/                          人设文件；编制唯一来源是 roster.json
 commands/                        zcode / Claude Code 的斜杠命令入口（/coopanion-forge）
 skills/coopanion-forge/references/  宪法、工作流手册、平台契约 profile-coopanion.md、风格与自检清单
-skills/coopanion-forge/scripts/     check_contract_approval.py（契约门禁）、security_audit.py（安全扫描）
+skills/coopanion-forge/scripts/     check_contract_approval.py（契约门禁）、security_audit.py（安全扫描）、
+                                    figure_sandbox.py 与 figure_sandbox_lib/（形象包沙箱与无头抓取）
 tools/                           本仓维护工具（scripts/ 已于 2026-11-28 并入）：
                                  generate_roster_tables.py（名册表生成）、profile_drift.py（锚点漂移探针）、
                                  sync_kernel.py（内核基线同步）、install_hosts.py（装到各宿主）、
