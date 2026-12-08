@@ -15,6 +15,7 @@ WORKBENCH_JS_PART2 = (
     "  });\n"
     "}\n"
     "function handleFrameMsg(m) {\n"
+    "  if (S.tickTimedOut) return;\n"
     "  S.frameCount += 1;\n"
     "  S.layout = m.layout || null;\n"
     "  if (m.z !== undefined) S.z = m.z;\n"

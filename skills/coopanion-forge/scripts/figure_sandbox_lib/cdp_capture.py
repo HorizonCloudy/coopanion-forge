@@ -179,12 +179,14 @@ def run_capture(
         rep = {"ok": False, "verdict": "FAIL", "errors": [meta["validation"]["error"]], "validation": meta["validation"]}
         (out_dir / "report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
         return rep
-    cdp_port = _free_port()
-    profile_dir = Path(tempfile.mkdtemp(prefix="coopanion-sandbox-chrome-"))
+    profile_dir: Path | None = None
     proc: subprocess.Popen[bytes] | None = None
     cdp: CDPClient | None = None
-    stage = "browser_launch"
+    stage = "init"
     try:
+        cdp_port = _free_port()
+        profile_dir = Path(tempfile.mkdtemp(prefix="coopanion-sandbox-chrome-"))
+        stage = "browser_launch"
         cmd = [
             bin_path, "--headless=new", f"--remote-debugging-port={cdp_port}",
             f"--user-data-dir={profile_dir}", "--no-first-run", "--no-default-browser-check",
@@ -262,4 +264,5 @@ def run_capture(
                 proc.kill()
         srv.shutdown()
         srv.server_close()
-        shutil.rmtree(profile_dir, ignore_errors=True)
+        if profile_dir is not None:
+            shutil.rmtree(profile_dir, ignore_errors=True)

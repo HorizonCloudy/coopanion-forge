@@ -26,10 +26,10 @@ python3 -I "${FORGE_HOME}/scripts/figure_sandbox.py" --self-test
 
 - **静态校验 (`validate`)**：核对 `manifest=2` / `api=2`、`ID` / `OPTION_ID` / `PART_ID` / `SOUND_NAME` / `PARAM_ID` / `HEX` / `NAME_BREAK`、`inside()` 与 `pack_file()` 防目录穿越及符号链接逃逸。校验结果分三类：
   - **硬拒绝 (`ok=false`)**：缺必填项、非法 id/路径/数值或重复词名；
-  - **软跳过 (`skipped`)**：未知词类/依赖、无效 `can.walk`、缺失或类型/repeat 不合规声音（`repeat` 仅认 `overlap/restart/finish` 且 `talk` 永不收）；
+  - **软跳过与字段移除 (`skipped`)**：未知词类/依赖、无效 `can.walk`、缺失或扩展名/`kind` 不合规的声音整段跳过；声音文件与 `kind` 有效但 `repeat` 不合规（`repeat` 仅认 `overlap/restart/finish` 且 `talk` 永不收）时记 `soundRepeat` 并仅移除 `repeat` 字段、保留声音；
   - **静默默认值回退（不拒不记 `skipped`）**：`voice.pitch` 越界回退 `1.0`、`effects.reach` 越界回退 `0.0`、`version` 非字符串回退 `0.0.0`、不完整 `bubble` 静默丢弃。
 - **沙箱服务 (`serve`)**：仅绑 `127.0.0.1`；`/figure-frame?pack=<id>` 复刻宿主 CSP（安装包 `connect-src` 仅限 `/packs/<id>/`，`--strict-csp-legacy` 强制 `'none'`）；`/packs/<id>/...` 实施解析后真实路径防越界并按 `Origin: null` 返回 `Access-Control-Allow-Origin: null`；`/workbench` 提供深浅底、网格、地面线、`layout.box`/`hit`/`bubble`/`BOX_MAX` 叠加层、虚拟 `windows/ledges` 开关、presets/axes 同步换装、vocab/walk/moves 与 `TOUCH_MS=1000` 拖拽抛落测试。
-- **无头抓取 (`capture`)**：隔离临时 Chrome profile（`finally` 自动清理），严守 `READY_MS=20000`；按需执行待机、换装、表情/动作词、走路、拖拽抛落与 `step(dt, false)` 剧本；每步经 `Page.captureScreenshot` 穿透 sandbox iframe 采样前景像素、相邻帧变化 `changedPx` 及相对待机基准变化 `diffFromIdlePx`。运行异常一律覆写失败 `report.json`；未找到或无法启动浏览器时落盘 `BROWSER_UNAVAILABLE` 并退出码 `2`（绝不假绿）。
+- **无头抓取 (`capture`)**：隔离临时 Chrome profile（`finally` 自动清理），严守 `READY_MS=20000`；按需执行待机、换装、表情/动作词、走路、拖拽抛落与 `step(dt, false)` 剧本；每步经 `Page.captureScreenshot` 穿透 sandbox iframe 采样前景像素、相邻帧变化 `changedPx` 及相对待机基准变化 `diffFromIdlePx`。沙箱服务启动后的初始化与抓取异常均按阶段覆写失败 `report.json`；未找到或无法启动浏览器时落盘 `BROWSER_UNAVAILABLE` 并退出码 `2`（绝不假绿）。
 
 ## 证据边界
 

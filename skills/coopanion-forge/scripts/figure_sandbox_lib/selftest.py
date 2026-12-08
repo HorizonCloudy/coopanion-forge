@@ -118,10 +118,14 @@ def run_self_test() -> tuple[bool, list[str]]:
         outside_f.write_text("top-secret", encoding="utf-8")
         esc_link = good / "escape.txt"
         in_link = good / "alias.json"
+        blob_raw = good / "blob_noext"
+        blob_raw.write_text("export const ok = 1;\n", encoding="utf-8")
+        js_link = good / "alias.js"
         has_symlink = False
         try:
             os.symlink(outside_f, esc_link)
             os.symlink(good / "figure.json", in_link)
+            os.symlink(blob_raw, js_link)
             has_symlink = True
         except OSError:
             has_symlink = False
@@ -145,7 +149,10 @@ def run_self_test() -> tuple[bool, list[str]]:
             if has_symlink:
                 st_esc, _, _ = _http_get(p, "/packs/demo-pet/escape.txt")
                 st_in, _, _ = _http_get(p, "/packs/demo-pet/alias.json")
-                rec("http_symlink_guard", st_esc == 404 and st_in == 200, f"esc={st_esc},in={st_in}")
+                st_js, hdr_js, _ = _http_get(p, "/packs/demo-pet/alias.js")
+                ct_js = hdr_js.get("content-type", "")
+                ok_sym = st_esc == 404 and st_in == 200 and st_js == 200 and "javascript" in ct_js
+                rec("http_symlink_guard", ok_sym, f"esc={st_esc},in={st_in},js={st_js}:{ct_js}")
             st5, _, body5 = _http_get(p, "/api/figures/status")
             rec("api_status_ok", st5 == 200 and "problems" in json.loads(body5.decode("utf-8")))
         finally:
