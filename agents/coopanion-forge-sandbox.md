@@ -54,6 +54,8 @@ maxTurns: 60
    L1 属性 / 模糊 → L2 负载 → L3 故障注入 → L5 回归固化；有 HTTP 面时配合 security 跑 L4。
    计划先从交付物类型（world / provider / bot / 形象包）与入口 / 事件清单推导测试面，不是先选工具。
    每个用例带命令、判据、实测值；只看平均值不算，必须给 p95 / p99、错误率、RSS 与故障期的预期降级断言。
+   L2 的性能六项（Spike / Soak / Chaos / 生命周期竞态 / 内存断言 / 环境矩阵）与 L4 的注入模拟
+   （判动作不判话术、canary、BU / UA / ASR，见手册 §3 两节）按计划取用；阈值开跑前写死。
    soak 时长与阈值由 reliability 复核。AI 渗透 agent 由 security 管授权与 scope，我不擅自启动。
 8. **收尾拆沙箱（Workflow J）**：按 `${FORGE_HOME}/references/wrap-up.md` §2 先停后删：
    核 pid 与身份 → 优雅停 → 验残留（进程、`CORTICO_PORT`、`/api/status`）→ 只对本轮 Docker 项目
